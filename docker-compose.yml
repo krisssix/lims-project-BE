@@ -1,0 +1,80 @@
+#
+# WARNING!!!
+# This is a temporary Dockerfile to test the converter, not a production ready Dockerfile.
+#
+
+version: '3.7'
+
+services:
+  # filebrowser:
+  #     image: filebrowser/filebrowser
+  #     networks:
+  #       - traefik-net
+  #     volumes:
+  #       - /export/swarm_data/studna/metaverse/:/srv
+  #       - /export/swarm_data/studna/metaverse/filebrowser.db:/database.db
+  #     deploy:
+  #       labels:
+  #         - "traefik.enable=true"
+  #         - "traefik.http.routers.${CI_PROJECT_PATH_SLUG}_filebrowser.entrypoints=websecure"
+  #         - "traefik.http.routers.${CI_PROJECT_PATH_SLUG}_filebrowser.rule=Host(`files.spatialdataservice.vystuduj.to`)"
+  #         - "traefik.http.routers.${CI_PROJECT_PATH_SLUG}_filebrowser.tls.certresolver=letsencryptresolver"
+  #         - "traefik.http.services.${CI_PROJECT_PATH_SLUG}_filebrowser.loadbalancer.server.port=80"
+  #       replicas: 1
+  #     logging:
+  #       driver: syslog
+  #       options:
+  #         syslog-address: "tcp://glog1.pef.mendelu.cz:10514"
+  #         tag: "spatialdataservice/filebrowser/{{.ID}}"
+  postgres:
+    build:
+      image: postgres
+      labels:
+        - "cz.mendelu.pef.devops.description=$CI_COMMIT_MESSAGE"
+        - "cz.mendelu.pef.devops.author=$CI_COMMIT_AUTHOR"
+    image: $REGISTRY_URL/$CI_PROJECT_PATH_SLUG/${CI_COMMIT_REF_SLUG}-postgres:latest
+    networks:
+      - postgres
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_HOST_AUTH_METHOD: trust
+    logging:
+      driver: syslog
+      options:
+        syslog-address: "tcp://glog1.pef.mendelu.cz:10514"
+        tag: "spatialdataservice/cenagrivet/postgres/{{.ID}}"
+  backend:
+    build:
+        dockerfile: Dockerfile
+        context: .
+        labels:
+          - "cz.mendelu.pef.devops.description=$CI_COMMIT_MESSAGE"
+          - "cz.mendelu.pef.devops.author=$CI_COMMIT_AUTHOR"
+    image: $REGISTRY_URL/$CI_PROJECT_PATH_SLUG/$CI_COMMIT_REF_SLUG:latest
+    logging:
+      driver: syslog
+      options:
+        syslog-address: "tcp://glog1.pef.mendelu.cz:10514"
+        tag: "spatialdataservice/cenagrivet/backend/{{.ID}}"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: postgres
+      DB_USERNAME: postgres
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+    networks:
+      - postgres
+      - traefik-net
+    deploy:
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.$CI_PROJECT_PATH_SLUG.entrypoints=websecure"
+        - "traefik.http.routers.$CI_PROJECT_PATH_SLUG.rule=$RULE"
+        - "traefik.http.routers.$CI_PROJECT_PATH_SLUG.tls.certresolver=letsencryptresolver"
+        - "traefik.http.services.$CI_PROJECT_PATH_SLUG.loadbalancer.server.port=${SERVER_PORT}"
+      replicas: 1
+
+networks:
+  postgres:
+  traefik-net:
+    external: true
