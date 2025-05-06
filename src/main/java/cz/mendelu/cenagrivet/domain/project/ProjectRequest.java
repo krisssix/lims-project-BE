@@ -1,5 +1,6 @@
 package cz.mendelu.cenagrivet.domain.project;
 
+import cz.mendelu.cenagrivet.utils.enums.BoardTemplate;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -24,6 +25,9 @@ public class ProjectRequest {
 
     @NotEmpty
     private String color;
+
+    @NotNull
+    private BoardTemplate boardTemplate;
 
     public void toProject(Project project) {
         project.setName(name);

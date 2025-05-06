@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="addBoardList" author="Magda">
+        <createTable tableName="board_list">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" />
+            </column>
+            <column name="project_id" type="bigint"/>
+            <column name="name" type="varchar(255)"/>
+            <column name="list_order" type="int"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="addBoardCard" author="Magda">
+        <createTable tableName="board_card">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" />
+            </column>
+            <column name="board_list_id" type="bigint"/>
+            <column name="project_id" type="bigint"/>
+            <column name="name" type="varchar(255)"/>
+            <column name="card_order" type="int"/>
+            <column name="description" type="varchar(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="setConstraintsKeys" author="Magda">
+        <addForeignKeyConstraint
+                baseColumnNames="project_id" baseTableName="board_list"
+                constraintName="board_list_to_project" deferrable="false"
+                initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION"
+                referencedColumnNames="id" referencedTableName="project" validate="true"
+        />
+        <addForeignKeyConstraint
+                baseColumnNames="board_list_id" baseTableName="board_card"
+                constraintName="board_card_to_board_list" deferrable="false"
+                initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION"
+                referencedColumnNames="id" referencedTableName="board_list" validate="true"
+        />
+        <addForeignKeyConstraint
+                baseColumnNames="project_id" baseTableName="board_card"
+                constraintName="board_card_to_project" deferrable="false"
+                initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION"
+                referencedColumnNames="id" referencedTableName="project" validate="true"
+        />
+    </changeSet>
+</databaseChangeLog>

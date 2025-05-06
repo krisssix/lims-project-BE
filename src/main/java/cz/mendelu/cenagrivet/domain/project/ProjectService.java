@@ -1,5 +1,7 @@
 package cz.mendelu.cenagrivet.domain.project;
 
+import cz.mendelu.cenagrivet.domain.board.boardList.BoardListService;
+import cz.mendelu.cenagrivet.utils.enums.BoardTemplate;
 import cz.mendelu.cenagrivet.utils.response.ArrayResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -26,6 +28,10 @@ public class ProjectService {
 
     public Optional<Project> createProject (Project project){
         return Optional.of(projectRepository.save(project));
+    }
+
+    public Optional<Project> getProjectById(Long id){
+        return projectRepository.findById(id);
     }
 
 }

@@ -1,16 +1,17 @@
 package cz.mendelu.cenagrivet.domain.project;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import cz.mendelu.cenagrivet.domain.board.boardCard.models.BoardCard;
+import cz.mendelu.cenagrivet.domain.board.boardList.BoardList;
+import cz.mendelu.cenagrivet.utils.enums.BoardTemplate;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Data
@@ -35,4 +36,10 @@ public class Project {
 
     @NotEmpty
     private String color;
+
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+    private List<BoardList> boardLists = new ArrayList<>();
+
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+    private List<BoardCard> boardCards = new ArrayList<>();
 }
