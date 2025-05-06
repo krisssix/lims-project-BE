@@ -11,7 +11,6 @@ build-app:
   script:
     - docker-compose build
     - docker image push $REGISTRY_URL/$CI_PROJECT_PATH_SLUG/$CI_COMMIT_REF_SLUG:latest
-    - docker image push $REGISTRY_URL/$CI_PROJECT_PATH_SLUG/$CI_COMMIT_REF_SLUG-postgres:latest
 
 deploy-app_prod:
   variables:
