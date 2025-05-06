@@ -27,12 +27,7 @@ services:
   #         syslog-address: "tcp://glog1.pef.mendelu.cz:10514"
   #         tag: "spatialdataservice/filebrowser/{{.ID}}"
   postgres:
-    build:
-      image: postgres
-      labels:
-        - "cz.mendelu.pef.devops.description=$CI_COMMIT_MESSAGE"
-        - "cz.mendelu.pef.devops.author=$CI_COMMIT_AUTHOR"
-    image: $REGISTRY_URL/$CI_PROJECT_PATH_SLUG/${CI_COMMIT_REF_SLUG}-postgres:latest
+    image: postgres
     networks:
       - postgres
     environment:
