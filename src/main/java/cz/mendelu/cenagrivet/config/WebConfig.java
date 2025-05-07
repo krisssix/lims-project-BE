@@ -13,7 +13,7 @@ public class WebConfig {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**")
-                        .allowedOrigins("http://localhost:3000", "http://localhost:9999", "https://databrain.vystuduj.to")
+                        .allowedOrigins("http://localhost:3000", "http://localhost:9999", "https://databrain.vystuduj.to", "https://databrain.spatialhub.cz")
                         .allowedMethods("GET", "POST", "PUT", "DELETE")
                         .allowCredentials(true);
             }
