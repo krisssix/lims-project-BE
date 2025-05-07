@@ -25,7 +25,7 @@ services:
   #       driver: syslog
   #       options:
   #         syslog-address: "tcp://glog1.pef.mendelu.cz:10514"
-  #         tag: "spatialdataservice/filebrowser/{{.ID}}"
+  #         tag: "databrain/filebrowser/{{.ID}}"
   postgres:
     image: postgres
     networks:
@@ -37,7 +37,7 @@ services:
       driver: syslog
       options:
         syslog-address: "tcp://glog1.pef.mendelu.cz:10514"
-        tag: "spatialdataservice/cenagrivet/postgres/{{.ID}}"
+        tag: "databrain/postgres/{{.ID}}"
   backend:
     build:
         dockerfile: Dockerfile
@@ -50,7 +50,7 @@ services:
       driver: syslog
       options:
         syslog-address: "tcp://glog1.pef.mendelu.cz:10514"
-        tag: "spatialdataservice/cenagrivet/backend/{{.ID}}"
+        tag: "databrain/backend/{{.ID}}"
     environment:
       DB_HOST: postgres
       DB_PORT: 5432
