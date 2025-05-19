@@ -1,43 +1,26 @@
-#
-# WARNING!!!
-# This is a temporary Dockerfile to test the converter, not a production ready Dockerfile.
-#
-
 version: '3.7'
 
 services:
-  # filebrowser:
-  #     image: filebrowser/filebrowser
-  #     networks:
-  #       - traefik-net
-  #     volumes:
-  #       - /export/swarm_data/studna/metaverse/:/srv
-  #       - /export/swarm_data/studna/metaverse/filebrowser.db:/database.db
-  #     deploy:
-  #       labels:
-  #         - "traefik.enable=true"
-  #         - "traefik.http.routers.${CI_PROJECT_PATH_SLUG}_filebrowser.entrypoints=websecure"
-  #         - "traefik.http.routers.${CI_PROJECT_PATH_SLUG}_filebrowser.rule=Host(`files.spatialdataservice.vystuduj.to`)"
-  #         - "traefik.http.routers.${CI_PROJECT_PATH_SLUG}_filebrowser.tls.certresolver=letsencryptresolver"
-  #         - "traefik.http.services.${CI_PROJECT_PATH_SLUG}_filebrowser.loadbalancer.server.port=80"
-  #       replicas: 1
-  #     logging:
-  #       driver: syslog
-  #       options:
-  #         syslog-address: "tcp://glog1.pef.mendelu.cz:10514"
-  #         tag: "databrain/filebrowser/{{.ID}}"
-  postgres:
-    image: postgres
-    networks:
-      - postgres
-    environment:
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_HOST_AUTH_METHOD: trust
-    logging:
-      driver: syslog
-      options:
-        syslog-address: "tcp://glog1.pef.mendelu.cz:10514"
-        tag: "databrain/postgres/{{.ID}}"
+  filebrowser:
+      image: filebrowser/filebrowser
+      networks:
+        - traefik-net
+      volumes:
+        - /export/swarm_data/studna/databrain:/srv
+        - /export/swarm_data/studna/databrainfilebrowser.db:/database.db
+      deploy:
+        labels:
+          - "traefik.enable=true"
+          - "traefik.http.routers.${CI_PROJECT_PATH_SLUG}_filebrowser.entrypoints=websecure"
+          - "traefik.http.routers.${CI_PROJECT_PATH_SLUG}_filebrowser.rule=$RULE_FILEBROWSER"
+          - "traefik.http.routers.${CI_PROJECT_PATH_SLUG}_filebrowser.tls.certresolver=letsencryptresolver"
+          - "traefik.http.services.${CI_PROJECT_PATH_SLUG}_filebrowser.loadbalancer.server.port=80"
+        replicas: 1
+      logging:
+        driver: syslog
+        options:
+          syslog-address: "tcp://glog1.pef.mendelu.cz:10514"
+          tag: "databrain/filebrowser/{{.ID}}"
   backend:
     build:
         dockerfile: Dockerfile
@@ -52,13 +35,14 @@ services:
         syslog-address: "tcp://glog1.pef.mendelu.cz:10514"
         tag: "databrain/backend/{{.ID}}"
     environment:
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_DATABASE: postgres
-      DB_USERNAME: postgres
+      DB_HOST: ${POSTGRES_HOST}
+      DB_PORT: ${POSTGRES_PORT:5432}
+      DB_DATABASE: ${POSTGRES_DATABASE}
+      DB_USERNAME: ${POSTGRES_USERNAME}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - /export/swarm_data/studna/databrain:/app/files
     networks:
-      - postgres
       - traefik-net
     deploy:
       labels:
@@ -70,6 +54,5 @@ services:
       replicas: 1
 
 networks:
-  postgres:
   traefik-net:
     external: true

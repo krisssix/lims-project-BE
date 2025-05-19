@@ -16,6 +16,7 @@ deploy-app_prod:
   variables:
     DOCKER_HOST: $PROD_DOCKER_HOST
     RULE: Host(`$WEB_HOST`)
+    RULE_FILEBROWSER: Host(`$FILEBROWSER_HOST`)
   stage: deploy
   only:
     - main
