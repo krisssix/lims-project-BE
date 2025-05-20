@@ -7,6 +7,8 @@ stages:
 build-app:
   variables:
     DOCKER_HOST: $PROD_DOCKER_HOST
+    RULE: Host(`$WEB_HOST`)
+    RULE_FILEBROWSER: Host(`$FILEBROWSER_HOST`)
   stage: build
   script:
     - docker-compose build
