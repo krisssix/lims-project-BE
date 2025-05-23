@@ -7,7 +7,7 @@ services:
         - traefik-net
       volumes:
         - /export/swarm_data/studna/databrain:/srv
-        - /export/swarm_data/studna/databrainfilebrowser.db:/database.db
+        - /export/swarm_data/studna/databrain/filebrowser.db:/database.db
       deploy:
         labels:
           - "traefik.enable=true"
