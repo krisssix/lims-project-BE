@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+       http://www.liquibase.org/xml/ns/dbchangelog
+       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.11.xsd">
+
+    <changeSet id="2025-07-29-alter-measurement-table" author="kiki">
+        <!-- 1) Přidáme project_id -->
+        <addColumn tableName="measurement">
+            <column name="project_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_measurement_project"
+                             references="project(id)"
+                             deleteCascade="true"/>
+            </column>
+        </addColumn>
+        <!-- 2) board_card_id může být null -->
+        <dropNotNullConstraint
+                tableName="measurement"
+                columnName="board_card_id"
+                columnDataType="BIGINT"/>
+    </changeSet>
+</databaseChangeLog>
