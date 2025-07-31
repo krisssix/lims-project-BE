@@ -4,9 +4,7 @@
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
-
-    <!-- vytvoření tabulky measurement -->
-    <changeSet id="addMeasurement" author="Magda">
+    <changeSet id="addMeasurement" author="Kiki">
         <createTable tableName="measurement">
             <column name="id" type="bigint" autoIncrement="true">
                 <constraints primaryKey="true" nullable="false"/>
@@ -29,7 +27,7 @@
     </changeSet>
 
     <!-- přidání cizích klíčů -->
-    <changeSet id="setMeasurementConstraints" author="kiki">
+    <changeSet id="setMeasurementConstraints" author="Kiki">
         <addForeignKeyConstraint
                 baseTableName="measurement"
                 baseColumnNames="board_card_id"
@@ -53,5 +51,4 @@
                 onUpdate="NO ACTION"
                 validate="true"/>
     </changeSet>
-
 </databaseChangeLog>
