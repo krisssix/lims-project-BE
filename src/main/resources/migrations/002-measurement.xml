@@ -2,24 +2,56 @@
 <databaseChangeLog
         xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-        xsi:schemaLocation="
-       http://www.liquibase.org/xml/ns/dbchangelog
-       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.11.xsd">
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-    <changeSet id="2025-07-29-alter-measurement-table" author="kiki">
-        <!-- 1) Přidáme project_id -->
-        <addColumn tableName="measurement">
-            <column name="project_id" type="BIGINT">
-                <constraints nullable="false"
-                             foreignKeyName="fk_measurement_project"
-                             references="project(id)"
-                             deleteCascade="true"/>
+    <!-- vytvoření tabulky measurement -->
+    <changeSet id="addMeasurement" author="Magda">
+        <createTable tableName="measurement">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
             </column>
-        </addColumn>
-        <!-- 2) board_card_id může být null -->
-        <dropNotNullConstraint
-                tableName="measurement"
-                columnName="board_card_id"
-                columnDataType="BIGINT"/>
+            <column name="value" type="double precision">
+                <constraints nullable="false"/>
+            </column>
+            <column name="type" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="unit" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="timestamp" type="timestamp"/>
+            <column name="board_card_id" type="bigint"/>
+            <column name="project_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
     </changeSet>
+
+    <!-- přidání cizích klíčů -->
+    <changeSet id="setMeasurementConstraints" author="kiki">
+        <addForeignKeyConstraint
+                baseTableName="measurement"
+                baseColumnNames="board_card_id"
+                constraintName="measurement_to_board_card"
+                referencedTableName="board_card"
+                referencedColumnNames="id"
+                deferrable="false"
+                initiallyDeferred="false"
+                onDelete="CASCADE"
+                onUpdate="NO ACTION"
+                validate="true"/>
+        <addForeignKeyConstraint
+                baseTableName="measurement"
+                baseColumnNames="project_id"
+                constraintName="measurement_to_project"
+                referencedTableName="project"
+                referencedColumnNames="id"
+                deferrable="false"
+                initiallyDeferred="false"
+                onDelete="CASCADE"
+                onUpdate="NO ACTION"
+                validate="true"/>
+    </changeSet>
+
 </databaseChangeLog>
