@@ -26,7 +26,6 @@
         </createTable>
     </changeSet>
 
-    <!-- přidání cizích klíčů -->
     <changeSet id="setMeasurementConstraints" author="Kiki">
         <addForeignKeyConstraint
                 baseTableName="measurement"
