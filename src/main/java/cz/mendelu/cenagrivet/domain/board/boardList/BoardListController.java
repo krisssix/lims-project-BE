@@ -1,5 +1,6 @@
 package cz.mendelu.cenagrivet.domain.board.boardList;
 
+import cz.mendelu.cenagrivet.domain.board.boardCardTimer.CardTimerService;
 import cz.mendelu.cenagrivet.domain.board.boardList.requests.BoardListRequest;
 import cz.mendelu.cenagrivet.domain.board.boardList.requests.ListsOrderRequest;
 import cz.mendelu.cenagrivet.domain.board.boardList.responses.BoardListResponse;
@@ -24,10 +25,13 @@ import java.util.List;
 public class BoardListController {
     private final BoardListService boardListService;
     private final ProjectService projectService;
+    private final CardTimerService cardTimerService;
+
     @Autowired
-    public BoardListController(BoardListService boardListService, ProjectService projectService) {
+    public BoardListController(BoardListService boardListService, ProjectService projectService, CardTimerService cardTimerService) {
         this.boardListService = boardListService;
         this.projectService = projectService;
+        this.cardTimerService = cardTimerService;
     }
 
     @PostMapping(value = "/", produces = "application/json")
@@ -37,14 +41,14 @@ public class BoardListController {
         BoardList boardList = new BoardList();
         boardListRequest.toBoardList(boardList, projectService);
         BoardList response = boardListService.createBoardList(boardList).orElseThrow(ValidationException::new);
-        return ObjectResponse.of(response, BoardListResponse::new);
+        return new ObjectResponse<>(new BoardListResponse(response, cardTimerService),1);
     }
 
     @GetMapping(value = "/allByProject/{projectId}")
     @ResponseStatus(HttpStatus.OK)
     public ArrayResponse<BoardListResponse> getAllListByProjectId(@PathVariable Long projectId) throws NotFoundException {
         List<BoardList> listsByProjectId = boardListService.getBoardsListsByProjectId(projectId);
-        List<BoardListResponse> listsResponse = listsByProjectId.stream().map(BoardListResponse::new).toList();
+        List<BoardListResponse> listsResponse = listsByProjectId.stream().map(boardList -> new BoardListResponse(boardList, cardTimerService)).toList();
         return new ArrayResponse<>(listsResponse, listsResponse.size());
     }
 

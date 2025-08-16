@@ -7,6 +7,7 @@ import cz.mendelu.cenagrivet.domain.board.boardCard.responses.BoardCardResponse;
 import cz.mendelu.cenagrivet.domain.board.boardCard.responses.CardDescriptionResponse;
 import cz.mendelu.cenagrivet.domain.board.boardCard.responses.CardMemberUsernameResponse;
 import cz.mendelu.cenagrivet.domain.board.boardCard.responses.CardNameResponse;
+import cz.mendelu.cenagrivet.domain.board.boardCardTimer.CardTimerService;
 import cz.mendelu.cenagrivet.domain.board.boardList.BoardListService;
 import cz.mendelu.cenagrivet.domain.project.ProjectService;
 import cz.mendelu.cenagrivet.utils.exceptions.NotFoundException;
@@ -29,12 +30,14 @@ public class BoardCardController {
     private final BoardCardService boardCardService;
     private final BoardListService boardListService;
     private final ProjectService projectService;
+    private final CardTimerService cardTimerService;
 
     @Autowired
-    public BoardCardController(BoardCardService boardCardService, BoardListService boardListService, ProjectService projectService) {
+    public BoardCardController(BoardCardService boardCardService, BoardListService boardListService, ProjectService projectService, CardTimerService cardTimerService) {
         this.boardCardService = boardCardService;
         this.boardListService = boardListService;
         this.projectService = projectService;
+        this.cardTimerService = cardTimerService;
     }
 
     @PostMapping(value = "/", produces = "application/json")
@@ -51,13 +54,14 @@ public class BoardCardController {
     @ResponseStatus(HttpStatus.OK)
     public ObjectResponse<BoardCardResponse> getCardById(@PathVariable Long id) throws NotFoundException {
         BoardCard findedBoardCard = boardCardService.getBoardCard(id);
+
         return ObjectResponse.of(findedBoardCard, BoardCardResponse::new);
     }
 
     @PatchMapping(value = "/cardsOrder/", produces = "application/json")
     @ResponseStatus(HttpStatus.OK)
     public ArrayResponse<BoardCardPreview> cardsOrderChanged(@RequestBody CardsOrderRequest cardsOrderRequest) {
-        List<BoardCardPreview> boardCardPreviews = boardCardService.changeCardsOrder(cardsOrderRequest, boardListService);
+        List<BoardCardPreview> boardCardPreviews = boardCardService.changeCardsOrder(cardsOrderRequest, boardListService, cardTimerService);
         return new ArrayResponse<>(boardCardPreviews, boardCardPreviews.size());
     }
 

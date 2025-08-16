@@ -1,6 +1,7 @@
 package cz.mendelu.cenagrivet.domain.board.boardCard.models;
 
 import cz.mendelu.cenagrivet.domain.board.boardCardComment.CardComment;
+import cz.mendelu.cenagrivet.domain.board.boardCardTimer.models.CardTimer;
 import cz.mendelu.cenagrivet.domain.board.boardList.BoardList;
 import cz.mendelu.cenagrivet.domain.project.Project;
 import jakarta.persistence.*;
@@ -40,4 +41,7 @@ public class BoardCard {
 
     @OneToMany(mappedBy = "card",cascade = CascadeType.ALL)
     private List<CardComment> cardComments = new ArrayList<>();
+
+    @OneToMany(mappedBy = "card", cascade = CascadeType.ALL)
+    private List<CardTimer> cardTimers = new ArrayList<>();
 }

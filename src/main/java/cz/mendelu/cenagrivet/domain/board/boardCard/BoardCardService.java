@@ -4,6 +4,7 @@ import cz.mendelu.cenagrivet.domain.board.boardCard.models.BoardCard;
 import cz.mendelu.cenagrivet.domain.board.boardCard.models.BoardCardPreview;
 import cz.mendelu.cenagrivet.domain.board.boardCard.requests.CardOrderRequest;
 import cz.mendelu.cenagrivet.domain.board.boardCard.requests.CardsOrderRequest;
+import cz.mendelu.cenagrivet.domain.board.boardCardTimer.CardTimerService;
 import cz.mendelu.cenagrivet.domain.board.boardList.BoardList;
 import cz.mendelu.cenagrivet.domain.board.boardList.BoardListService;
 import cz.mendelu.cenagrivet.utils.exceptions.NotFoundException;
@@ -29,7 +30,7 @@ public class BoardCardService {
         return boardCardRepository.findById(id).orElseThrow(() -> new NotFoundException("Board card not found"));
     }
 
-    public List<BoardCardPreview> changeCardsOrder(CardsOrderRequest cardsOrderRequest, BoardListService boardListService){
+    public List<BoardCardPreview> changeCardsOrder(CardsOrderRequest cardsOrderRequest, BoardListService boardListService, CardTimerService cardTimerService) {
         List<BoardCardPreview> boardCardPreviews = new ArrayList<>();
         for (CardOrderRequest cardOrderRequest : cardsOrderRequest.getCardOrderRequests()) {
             BoardCard boardCard = getBoardCard(cardOrderRequest.getCardId());
@@ -39,7 +40,7 @@ public class BoardCardService {
                 boardCard.setBoardList(newBoardList);
             }
             boardCard = boardCardRepository.save(boardCard);
-            boardCardPreviews.add(new BoardCardPreview(boardCard.getId(), boardCard.getName(), boardCard.getCardOrder(), boardCard.getBoardList().getId()));
+            boardCardPreviews.add(new BoardCardPreview(boardCard, cardTimerService));
         }
         return boardCardPreviews;
     }

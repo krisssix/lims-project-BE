@@ -1,6 +1,7 @@
 package cz.mendelu.cenagrivet.domain.board.boardList.responses;
 
 import cz.mendelu.cenagrivet.domain.board.boardCard.models.BoardCardPreview;
+import cz.mendelu.cenagrivet.domain.board.boardCardTimer.CardTimerService;
 import cz.mendelu.cenagrivet.domain.board.boardList.BoardList;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -28,7 +29,7 @@ public class BoardListResponse {
 
     private List<BoardCardPreview> cards;
 
-    public BoardListResponse(BoardList boardList) {
+    public BoardListResponse(BoardList boardList, CardTimerService  cardTimerService) {
         this.id = boardList.getId();
         this.name = boardList.getName();
         this.projectId = boardList.getProject().getId();
@@ -38,7 +39,9 @@ public class BoardListResponse {
                         card.getId(),
                         card.getName(),
                         card.getCardOrder(),
-                        card.getBoardList().getId()
+                        card.getBoardList().getId(),
+                        card.getMemberUsername(),
+                        cardTimerService.getGroupedByUsername(card)
                 ))
                 .collect(Collectors.toList());
     }
