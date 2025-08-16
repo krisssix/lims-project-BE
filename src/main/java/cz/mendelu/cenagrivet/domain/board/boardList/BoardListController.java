@@ -2,8 +2,10 @@ package cz.mendelu.cenagrivet.domain.board.boardList;
 
 import cz.mendelu.cenagrivet.domain.board.boardCardTimer.CardTimerService;
 import cz.mendelu.cenagrivet.domain.board.boardList.requests.BoardListRequest;
+import cz.mendelu.cenagrivet.domain.board.boardList.requests.ListNameRequest;
 import cz.mendelu.cenagrivet.domain.board.boardList.requests.ListsOrderRequest;
 import cz.mendelu.cenagrivet.domain.board.boardList.responses.BoardListResponse;
+import cz.mendelu.cenagrivet.domain.board.boardList.responses.ListNameResponse;
 import cz.mendelu.cenagrivet.domain.board.boardList.responses.ListOrderResponse;
 import cz.mendelu.cenagrivet.domain.project.ProjectService;
 import cz.mendelu.cenagrivet.utils.exceptions.NotFoundException;
@@ -58,6 +60,12 @@ public class BoardListController {
         List<BoardList> boardLists = boardListService.changeListsOrder(listsOrderRequest);
         List<ListOrderResponse> listsOrderResponse = boardLists.stream().map(ListOrderResponse::new).toList();
         return new ArrayResponse<>(listsOrderResponse, listsOrderResponse.size());
+    }
+
+    @PatchMapping(value = "/name/{id}", produces = "application/json")
+    @ResponseStatus(HttpStatus.OK)
+    public ObjectResponse<ListNameResponse> listNameChanged(@PathVariable Long id, @Valid @RequestBody ListNameRequest listNameRequest) throws NotFoundException {
+        return new ObjectResponse<>(new ListNameResponse(boardListService.changeListName(id, listNameRequest)), 1);
     }
 
 }

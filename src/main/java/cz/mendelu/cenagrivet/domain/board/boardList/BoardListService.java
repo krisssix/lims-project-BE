@@ -1,5 +1,6 @@
 package cz.mendelu.cenagrivet.domain.board.boardList;
 
+import cz.mendelu.cenagrivet.domain.board.boardList.requests.ListNameRequest;
 import cz.mendelu.cenagrivet.domain.board.boardList.requests.ListOrderRequest;
 import cz.mendelu.cenagrivet.domain.board.boardList.requests.ListsOrderRequest;
 import cz.mendelu.cenagrivet.domain.project.Project;
@@ -55,5 +56,11 @@ public class BoardListService {
             boardLists.add(boardListRepository.save(boardList));
         }
         return boardLists;
+    }
+
+    public BoardList changeListName(Long boardListId, ListNameRequest listNameRequest) {
+        BoardList boardList = getBoardListById(boardListId).orElseThrow(() -> new NotFoundException("Board list not found"));
+        boardList.setName(listNameRequest.getName());
+        return boardListRepository.save(boardList);
     }
 }
