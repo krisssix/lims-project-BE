@@ -26,6 +26,8 @@ public class BoardCard {
 
     private String description;
 
+    private String memberUsername;
+
     @ManyToOne(fetch = FetchType.LAZY)
     private BoardList boardList;
 

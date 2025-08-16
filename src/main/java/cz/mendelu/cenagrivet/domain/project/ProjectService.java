@@ -1,6 +1,8 @@
 package cz.mendelu.cenagrivet.domain.project;
 
 import cz.mendelu.cenagrivet.domain.board.boardList.BoardListService;
+import cz.mendelu.cenagrivet.domain.projectMember.ProjectMember;
+import cz.mendelu.cenagrivet.domain.projectMember.ProjectMemberService;
 import cz.mendelu.cenagrivet.utils.enums.BoardTemplate;
 import cz.mendelu.cenagrivet.utils.response.ArrayResponse;
 import jakarta.validation.Valid;
@@ -24,6 +26,13 @@ public class ProjectService {
         List<Project> projects = new ArrayList<>();
         projectRepository.findAll().forEach(projects::add);
         return projects;
+    }
+
+    public List<Project> getAllProjectsContainsUsername(String username, ProjectMemberService projectMemberService) {
+        return projectMemberService.findAllByUsername(username)
+                .stream()
+                .map(ProjectMember::getProject)
+                .toList();
     }
 
     public Optional<Project> createProject (Project project){

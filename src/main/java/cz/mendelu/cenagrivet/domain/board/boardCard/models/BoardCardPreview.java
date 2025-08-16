@@ -21,4 +21,6 @@ public class BoardCardPreview {
     @NotNull
     private Long boardListId;
 
+    private String memberUsername;
+
 }

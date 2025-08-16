@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="addUsersTable" author="Magda">
+        <createTable tableName="users">
+            <column name="username" type="VARCHAR(255)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="email" type="VARCHAR(255)" />
+        </createTable>
+    </changeSet>
+
+    <changeSet id="addProjectMemberTable" author="Magda">
+        <createTable tableName="project_member">
+            <column name="project_id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="username" type="VARCHAR(255)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="color" type="VARCHAR(255)"/>
+            <column name="salary" type="INTEGER"/>
+        </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="project_member"
+                baseColumnNames="project_id"
+                referencedTableName="project"
+                referencedColumnNames="id"
+                constraintName="fk_project_member_project"/>
+
+        <addForeignKeyConstraint
+                baseTableName="project_member"
+                baseColumnNames="username"
+                referencedTableName="users"
+                referencedColumnNames="username"
+                constraintName="fk_project_member_user"/>
+    </changeSet>
+
+    <changeSet id="addUsernameToCard" author="Magda">
+        <addColumn tableName="board_card">
+            <column name="member_username" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

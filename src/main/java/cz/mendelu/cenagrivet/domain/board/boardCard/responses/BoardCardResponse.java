@@ -1,6 +1,7 @@
 package cz.mendelu.cenagrivet.domain.board.boardCard.responses;
 
 import cz.mendelu.cenagrivet.domain.board.boardCard.models.BoardCard;
+import cz.mendelu.cenagrivet.domain.projectMember.Member;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -26,6 +27,8 @@ public class BoardCardResponse {
     @NotNull
     Long projectId;
 
+    Member member;
+
     public BoardCardResponse(BoardCard boardCard) {
         this.id = boardCard.getId();
         this.name = boardCard.getName();
@@ -33,5 +36,10 @@ public class BoardCardResponse {
         this.boardListId = boardCard.getBoardList().getId();
         this.projectId = boardCard.getProject().getId();
         this.description = boardCard.getDescription();
+        this.member = boardCard.getProject().getProjectMembers().stream()
+                .filter(pm -> pm.getUser().getUsername().equals(boardCard.getMemberUsername()))
+                .findFirst()
+                .map(Member::new)
+                .orElse(null);
     }
 }

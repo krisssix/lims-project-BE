@@ -28,11 +28,14 @@ public class BoardCardRequest {
     @NotNull
     Long projectId;
 
+    private String memberUsername;
+
     public void toBoardCard(BoardCard boardCard, BoardListService boardListService, ProjectService projectService) {
         boardCard.setName(name);
         boardCard.setCardOrder(cardOrder);
         boardCard.setDescription(description);
-        boardCard.setBoardList(boardListService.getBoardListById(boardListId).orElseThrow(NotFoundException::new));
-        boardCard.setProject(projectService.getProjectById(projectId).orElseThrow(NotFoundException::new));
+        boardCard.setBoardList(boardListService.getBoardListById(boardListId).orElseThrow(() -> new NotFoundException("BoardList not found")));
+        boardCard.setProject(projectService.getProjectById(projectId).orElseThrow(() -> new NotFoundException("Project not found")));
+        boardCard.setMemberUsername(memberUsername);
     }
 }

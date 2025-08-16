@@ -26,7 +26,7 @@ public class BoardCardService {
     }
 
     public BoardCard getBoardCard(Long id) {
-        return boardCardRepository.findById(id).orElseThrow(NotFoundException::new);
+        return boardCardRepository.findById(id).orElseThrow(() -> new NotFoundException("Board card not found"));
     }
 
     public List<BoardCardPreview> changeCardsOrder(CardsOrderRequest cardsOrderRequest, BoardListService boardListService){
@@ -35,7 +35,7 @@ public class BoardCardService {
             BoardCard boardCard = getBoardCard(cardOrderRequest.getCardId());
             boardCard.setCardOrder(cardOrderRequest.getNewOrder());
             if (!Objects.equals(boardCard.getBoardList().getId(), cardOrderRequest.getBoardListId())) {
-                BoardList newBoardList = boardListService.getBoardListById(cardOrderRequest.getBoardListId()).orElseThrow(NotFoundException::new);
+                BoardList newBoardList = boardListService.getBoardListById(cardOrderRequest.getBoardListId()).orElseThrow(() -> new NotFoundException("Boardlist card not found"));
                 boardCard.setBoardList(newBoardList);
             }
             boardCard = boardCardRepository.save(boardCard);
@@ -54,6 +54,13 @@ public class BoardCardService {
     public BoardCard changeCardDescription(String newDescription, Long id){
         BoardCard boardCard = getBoardCard(id);
         boardCard.setDescription(newDescription);
+        boardCardRepository.save(boardCard);
+        return boardCard;
+    }
+
+    public BoardCard changeCardMemberUsername(String newUsername, Long id){
+        BoardCard boardCard = getBoardCard(id);
+        boardCard.setMemberUsername(newUsername);
         boardCardRepository.save(boardCard);
         return boardCard;
     }

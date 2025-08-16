@@ -2,12 +2,10 @@ package cz.mendelu.cenagrivet.domain.board.boardCard;
 
 import cz.mendelu.cenagrivet.domain.board.boardCard.models.BoardCard;
 import cz.mendelu.cenagrivet.domain.board.boardCard.models.BoardCardPreview;
-import cz.mendelu.cenagrivet.domain.board.boardCard.requests.CardDescriptionRequest;
-import cz.mendelu.cenagrivet.domain.board.boardCard.requests.CardNameRequest;
-import cz.mendelu.cenagrivet.domain.board.boardCard.requests.CardsOrderRequest;
-import cz.mendelu.cenagrivet.domain.board.boardCard.requests.BoardCardRequest;
+import cz.mendelu.cenagrivet.domain.board.boardCard.requests.*;
 import cz.mendelu.cenagrivet.domain.board.boardCard.responses.BoardCardResponse;
 import cz.mendelu.cenagrivet.domain.board.boardCard.responses.CardDescriptionResponse;
+import cz.mendelu.cenagrivet.domain.board.boardCard.responses.CardMemberUsernameResponse;
 import cz.mendelu.cenagrivet.domain.board.boardCard.responses.CardNameResponse;
 import cz.mendelu.cenagrivet.domain.board.boardList.BoardListService;
 import cz.mendelu.cenagrivet.domain.project.ProjectService;
@@ -75,6 +73,13 @@ public class BoardCardController {
     public ObjectResponse<CardDescriptionResponse> cardDescriptionChanged(@PathVariable Long id, @RequestBody CardDescriptionRequest cardDescriptionRequest) {
         BoardCard boardCard = boardCardService.changeCardDescription(cardDescriptionRequest.getDescription(), id);
         return ObjectResponse.of(boardCard, CardDescriptionResponse::new);
+    }
+
+    @PatchMapping(value = "/memberUsername/{id}", produces = "application/json")
+    @ResponseStatus(HttpStatus.OK)
+    public ObjectResponse<CardMemberUsernameResponse> cardMemberUsernameChanged(@PathVariable Long id, @RequestBody CardMemberUsernameRequest cardMemberUsernameRequest) {
+        BoardCard boardCard = boardCardService.changeCardMemberUsername(cardMemberUsernameRequest.getMemberUsername(), id);
+        return ObjectResponse.of(boardCard, CardMemberUsernameResponse::new);
     }
 
 }

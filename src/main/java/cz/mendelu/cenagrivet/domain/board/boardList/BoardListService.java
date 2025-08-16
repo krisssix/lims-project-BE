@@ -34,7 +34,7 @@ public class BoardListService {
 
     public void createBoard(BoardTemplate boardTemplate, Long projectId, ProjectService projectService) {
         if (boardTemplate == BoardTemplate.KANBAN){
-            Project project = projectService.getProjectById(projectId).orElseThrow(NotFoundException::new);
+            Project project = projectService.getProjectById(projectId).orElseThrow(() -> new NotFoundException("Project not found"));
             List<String> names = List.of("Úkoly","Probíhající","Testing","Hotovo");
             for (int i = 0; i < names.size(); i++) {
                 String name = names.get(i);
@@ -50,7 +50,7 @@ public class BoardListService {
     public List<BoardList> changeListsOrder(ListsOrderRequest listsOrderRequest) {
         List<BoardList> boardLists = new ArrayList<>();
         for (ListOrderRequest listOrderRequest : listsOrderRequest.getListOrderRequests()){
-            BoardList boardList = getBoardListById(listOrderRequest.getBoardListId()).orElseThrow(NotFoundException::new);
+            BoardList boardList = getBoardListById(listOrderRequest.getBoardListId()).orElseThrow(() -> new NotFoundException("Board not found"));
             boardList.setListOrder(listOrderRequest.getNewOrder());
             boardLists.add(boardListRepository.save(boardList));
         }

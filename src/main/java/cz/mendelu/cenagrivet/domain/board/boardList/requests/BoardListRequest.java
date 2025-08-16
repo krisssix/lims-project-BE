@@ -25,6 +25,6 @@ public class BoardListRequest {
     public void toBoardList(BoardList boardList, ProjectService projectService){
         boardList.setName(name);
         boardList.setListOrder(listOrder);
-        boardList.setProject(projectService.getProjectById(projectId).orElseThrow(NotFoundException::new));
+        boardList.setProject(projectService.getProjectById(projectId).orElseThrow(() -> new NotFoundException("Project not found")));
     }
 }
