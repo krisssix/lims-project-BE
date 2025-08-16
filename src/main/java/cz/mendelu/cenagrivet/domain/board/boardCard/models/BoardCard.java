@@ -1,5 +1,6 @@
 package cz.mendelu.cenagrivet.domain.board.boardCard.models;
 
+import cz.mendelu.cenagrivet.domain.board.boardCardComment.CardComment;
 import cz.mendelu.cenagrivet.domain.board.boardList.BoardList;
 import cz.mendelu.cenagrivet.domain.project.Project;
 import jakarta.persistence.*;
@@ -8,6 +9,9 @@ import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Data
@@ -33,4 +37,7 @@ public class BoardCard {
 
     @ManyToOne(fetch = FetchType.LAZY)
     private Project project;
+
+    @OneToMany(mappedBy = "card",cascade = CascadeType.ALL)
+    private List<CardComment> cardComments = new ArrayList<>();
 }
