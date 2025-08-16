@@ -51,6 +51,8 @@ dependencies {
 
 	// oauth2
 	implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
+	// keycloak
+	implementation 'org.keycloak:keycloak-admin-client:26.0.6'
 }
 
 tasks.named('test') {
