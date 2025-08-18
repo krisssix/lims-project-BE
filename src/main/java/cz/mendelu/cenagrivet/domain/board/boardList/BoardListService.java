@@ -63,4 +63,8 @@ public class BoardListService {
         boardList.setName(listNameRequest.getName());
         return boardListRepository.save(boardList);
     }
+
+    public void deleteBoardList(Long boardListId) {
+        boardListRepository.deleteById(boardListId);
+    }
 }

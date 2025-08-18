@@ -68,4 +68,10 @@ public class BoardListController {
         return new ObjectResponse<>(new ListNameResponse(boardListService.changeListName(id, listNameRequest)), 1);
     }
 
+    @DeleteMapping(value = "/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteList(@PathVariable Long id) throws NotFoundException {
+        boardListService.deleteBoardList(id);
+    }
+
 }
