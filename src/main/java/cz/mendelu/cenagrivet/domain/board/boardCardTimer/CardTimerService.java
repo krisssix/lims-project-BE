@@ -63,4 +63,8 @@ public class CardTimerService {
         return cardTimerRepository.getCardTimerByCard_Project_IdAndEndTimeGreaterThan(projectId, from);
     }
 
+    public void deleteCardTimer(Long id) {
+        cardTimerRepository.deleteById(id);
+    }
+
 }

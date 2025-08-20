@@ -6,6 +6,7 @@ import cz.mendelu.cenagrivet.domain.board.boardCardTimer.models.CardTimerGrouped
 import cz.mendelu.cenagrivet.domain.board.boardCardTimer.requests.CardTimerRequest;
 import cz.mendelu.cenagrivet.domain.board.boardCardTimer.responses.CardTimerGroupByUsernameResponse;
 import cz.mendelu.cenagrivet.domain.board.boardCardTimer.responses.CardTimerResponse;
+import cz.mendelu.cenagrivet.utils.exceptions.NotFoundException;
 import cz.mendelu.cenagrivet.utils.response.ArrayResponse;
 import cz.mendelu.cenagrivet.utils.response.ObjectResponse;
 import jakarta.validation.Valid;
@@ -54,6 +55,12 @@ public class CardTimerController {
         List<CardTimer> cardTimerList = cardTimerService.getCardTimersByProjectIdAndInterval(projectId, startDay);
         List<CardTimerGroupedByUsername> cardTimerGroupByUsernameList = cardTimerService.getGroupedByUsername(cardTimerList);
         return ArrayResponse.of(cardTimerGroupByUsernameList, CardTimerGroupByUsernameResponse::new);
+    }
+
+    @DeleteMapping(value = "/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteCardTimer(@PathVariable Long id) throws NotFoundException {
+        cardTimerService.deleteCardTimer(id);
     }
 
 }
