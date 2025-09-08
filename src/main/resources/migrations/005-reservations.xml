@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="createDeviceTable" author="Kiki">
+        <createTable tableName="device">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="code" type="varchar(64)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="name" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="color" type="varchar(64)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="createReservationTable" author="Kiki">
+        <createTable tableName="reservation">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="title" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="start_time" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="end_time" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="note" type="varchar(1024)"/>
+            <column name="device_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="project_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="username" type="varchar(255)"/>
+        </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="reservation"
+                baseColumnNames="device_id"
+                referencedTableName="device"
+                referencedColumnNames="id"
+                constraintName="fk_reservation_device"/>
+
+        <addForeignKeyConstraint
+                baseTableName="reservation"
+                baseColumnNames="project_id"
+                referencedTableName="project"
+                referencedColumnNames="id"
+                constraintName="fk_reservation_project"/>
+
+        <addForeignKeyConstraint
+                baseTableName="reservation"
+                baseColumnNames="username"
+                referencedTableName="users"
+                referencedColumnNames="username"
+                constraintName="fk_reservation_user"/>
+
+        <createIndex indexName="idx_reservation_device_time" tableName="reservation">
+            <column name="device_id"/>
+            <column name="start_time"/>
+            <column name="end_time"/>
+        </createIndex>
+
+        <createIndex indexName="idx_reservation_project_time" tableName="reservation">
+            <column name="project_id"/>
+            <column name="start_time"/>
+            <column name="end_time"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>
