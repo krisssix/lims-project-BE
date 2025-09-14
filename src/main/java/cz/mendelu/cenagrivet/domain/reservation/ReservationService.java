@@ -7,6 +7,7 @@ import cz.mendelu.cenagrivet.domain.users.User;
 import cz.mendelu.cenagrivet.domain.users.UserService;
 import cz.mendelu.cenagrivet.utils.exceptions.NotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -60,17 +61,51 @@ public class ReservationService {
         return deviceRepository.findAllByOrderByNameAsc();
     }
 
-    // NOVÉ: změna času/zařízení – pokud tento endpoint v projektu máte, ponechte
-    public Reservation update(Long id, Long startTime, Long endTime, String deviceCode) {
+    @Transactional
+    public Reservation update(Long id, ReservationUpdateRequest req) {
         Reservation r = reservationRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Reservation not found"));
-        r.setStartTime(startTime);
-        r.setEndTime(endTime);
-        r.setDevice(deviceRepository.findByCode(deviceCode)
-                .orElseThrow(() -> new NotFoundException("Device not found")));
+
+        if (req.isEmpty()) {
+            return r; // nic k update – lze i vyhodit výjimku
+        }
+
+        if (req.getTitle() != null && !req.getTitle().isBlank()) {
+            r.setTitle(req.getTitle().trim());
+        }
+
+        if (req.getStartTime() != null) {
+            r.setStartTime(req.getStartTime());
+        }
+        if (req.getEndTime() != null) {
+            r.setEndTime(req.getEndTime());
+        }
+        if (req.getStartTime() != null && req.getEndTime() != null && r.getEndTime() <= r.getStartTime()) {
+            throw new IllegalArgumentException("endTime must be greater than startTime");
+        }
+
+        if (req.getDeviceCode() != null) {
+            Device device = deviceRepository.findByCode(req.getDeviceCode())
+                    .orElseThrow(() -> new NotFoundException("Device not found"));
+            r.setDevice(device);
+        }
+
+        if (req.getUsername() != null) {
+            User owner = userService.findByUsername(req.getUsername())
+                    .orElseThrow(() -> new NotFoundException("User not found"));
+            r.setOwner(owner);
+        }
+
+        if (req.getNote() != null) {
+            // note může být prázdný string (=> null) nebo text
+            String note = req.getNote().trim();
+            r.setNote(note.isEmpty() ? null : note);
+        }
+
         return reservationRepository.save(r);
     }
 
+    @Transactional
     public Reservation updateNote(Long id, String note) {
         Reservation r = reservationRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Reservation not found"));

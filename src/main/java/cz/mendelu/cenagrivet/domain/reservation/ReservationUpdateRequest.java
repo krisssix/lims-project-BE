@@ -1,17 +1,23 @@
 package cz.mendelu.cenagrivet.domain.reservation;
 
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
 public class ReservationUpdateRequest {
-    @NotNull
+
+    private String title;
     private Long startTime;
-
-    @NotNull
     private Long endTime;
-
-    @NotEmpty
     private String deviceCode;
+    private String username;
+    private String note;
+
+    public boolean isEmpty() {
+        return title == null &&
+                startTime == null &&
+                endTime == null &&
+                deviceCode == null &&
+                username == null &&
+                note == null;
+    }
 }

@@ -21,7 +21,6 @@ public class ReservationController {
         this.reservationService = reservationService;
     }
 
-
     @GetMapping("/devices")
     @ResponseStatus(HttpStatus.OK)
     public ArrayResponse<DeviceResponse> devices() {
@@ -62,12 +61,11 @@ public class ReservationController {
         return new ArrayResponse<>(list, list.size());
     }
 
-    // NOVÉ: obecný update času/zařízení – pokud u vás již existuje, ponechte vaši verzi
     @PatchMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public ObjectResponse<ReservationResponse> update(@PathVariable Long id,
                                                       @Valid @RequestBody ReservationUpdateRequest req) {
-        Reservation updated = reservationService.update(id, req.getStartTime(), req.getEndTime(), req.getDeviceCode());
+        Reservation updated = reservationService.update(id, req);
         return ObjectResponse.of(updated, ReservationResponse::new);
     }
 
