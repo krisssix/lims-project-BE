@@ -6,7 +6,6 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
 import java.util.List;
-
 public interface ReservationRepository extends CrudRepository<Reservation, Long> {
 
     @Query("""
@@ -32,4 +31,17 @@ public interface ReservationRepository extends CrudRepository<Reservation, Long>
                                                        @Param("fromTs") Long fromTs,
                                                        @Param("toTs") Long toTs,
                                                        @Param("deviceCodes") Collection<String> deviceCodes);
+
+    @Query("""
+           select (count(r) > 0)
+           from Reservation r
+           where r.device.code = :deviceCode
+             and r.endTime > :fromTs
+             and r.startTime < :toTs
+             and (:excludeId is null or r.id <> :excludeId)
+           """)
+    boolean existsOverlapForDevice(@Param("deviceCode") String deviceCode,
+                                   @Param("fromTs") Long fromTs,
+                                   @Param("toTs") Long toTs,
+                                   @Param("excludeId") Long excludeId);
 }

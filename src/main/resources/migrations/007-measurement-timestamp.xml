@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Convert measurement.timestamp from TIMESTAMP to BIGINT (epoch ms) -->
+    <changeSet id="007-measurement-timestamp-to-bigint" author="Kiki">
+        <!-- Pro Postgres: přepočítáme na milisekundy -->
+        <sql>
+            ALTER TABLE measurement
+            ALTER COLUMN "timestamp"
+            TYPE BIGINT
+            USING (EXTRACT(EPOCH FROM "timestamp")::BIGINT * 1000);
+        </sql>
+
+        <!-- Zajistíme NOT NULL (zůstává zachováno i po TYPE, ale explicitně) -->
+        <addNotNullConstraint tableName="measurement" columnName="timestamp" columnDataType="BIGINT"/>
+
+        <!-- (Volitelně) index kvůli filtrování podle dne -->
+        <createIndex tableName="measurement" indexName="idx_measurement_timestamp">
+            <column name="timestamp"/>
+        </createIndex>
+
+        <rollback>
+            <!-- Návrat zpět na TIMESTAMP (sekundy -> to_timestamp, dělení 1000.0 kvůli double) -->
+            <sql>
+                ALTER TABLE measurement
+                ALTER COLUMN "timestamp"
+                TYPE TIMESTAMP WITHOUT TIME ZONE
+                USING to_timestamp("timestamp" / 1000.0);
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

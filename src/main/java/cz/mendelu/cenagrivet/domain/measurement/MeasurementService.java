@@ -6,10 +6,11 @@ import cz.mendelu.cenagrivet.domain.project.Project;
 import cz.mendelu.cenagrivet.domain.project.ProjectService;
 import cz.mendelu.cenagrivet.utils.exceptions.NotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+
 @Service
 public class MeasurementService {
     private final MeasurementRepository measurementRepository;
@@ -27,16 +28,13 @@ public class MeasurementService {
     }
 
     public Measurement save(Long projectId, Measurement m) {
-        // 1) vždy načteme projekt a přiřadíme
         Project project = projectService.getProjectById(projectId)
                 .orElseThrow(NotFoundException::new);
         m.setProject(project);
 
-        // 2) pokud cardId zadána, ověříme kartu
         if (m.getBoardCard() != null && m.getBoardCard().getId() != null) {
             BoardCard card = boardCardRepository.findById(m.getBoardCard().getId())
                     .orElseThrow(NotFoundException::new);
-            // ověříme, že karta patří do projektu
             if (!card.getBoardList().getProject().getId().equals(projectId)) {
                 throw new NotFoundException();
             }
@@ -46,18 +44,16 @@ public class MeasurementService {
         }
 
         if (m.getTimestamp() == null) {
-            m.setTimestamp(Instant.now());
+            m.setTimestamp(System.currentTimeMillis());
         }
         return measurementRepository.save(m);
     }
 
     public List<Measurement> listAll(Long projectId) {
-        return measurementRepository
-                .findByProject_IdOrderByTimestampAsc(projectId);
+        return measurementRepository.findByProject_IdOrderByTimestampAsc(projectId);
     }
 
     public List<Measurement> listByCard(Long projectId, Long cardId) {
-        // validace karty
         BoardCard card = boardCardRepository.findById(cardId)
                 .orElseThrow(NotFoundException::new);
         if (!card.getBoardList().getProject().getId().equals(projectId)) {
@@ -69,5 +65,52 @@ public class MeasurementService {
     public Optional<Measurement> getOne(Long projectId, Long measId) {
         return measurementRepository.findById(measId)
                 .filter(m -> m.getProject().getId().equals(projectId));
+    }
+
+    public void delete(Long id) {
+        // vyhoď 404, pokud neexistuje
+        Measurement m = measurementRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Measurement not found"));
+        measurementRepository.delete(m);
+    }
+
+    @Transactional
+    public Measurement update(Long id, MeasurementUpdateRequest req) {
+        Measurement m = measurementRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Measurement not found"));
+
+        if (req.getType() != null) m.setType(req.getType());
+        if (req.getUnit() != null) m.setUnit(req.getUnit());
+        if (req.getTimestamp() != null) m.setTimestamp(req.getTimestamp());
+        if (req.getValue() != null) m.setValue(req.getValue());
+
+        if (req.getValues() != null) {
+            // replace values (orphanRemoval=true on entity)
+            m.getValues().clear();
+            for (MeasuredValueRequest v : req.getValues()) {
+                MeasurementValue mv = new MeasurementValue();
+                mv.setOrderIndex(v.getOrderIndex());
+                mv.setName(v.getName());
+                mv.setType(v.getType());
+                mv.setNumberValue(v.getNumberValue());
+                mv.setTextValue(v.getTextValue());
+                mv.setBoolValue(v.getBoolValue());
+                mv.setDateValue(v.getDateValue());
+                mv.setFileUrl(v.getFileUrl());
+                mv.setMeasurement(m);
+                m.getValues().add(mv);
+            }
+            // Recompute primary value as first numeric if present
+            Double firstNumeric = m.getValues().stream()
+                    .map(MeasurementValue::getNumberValue)
+                    .filter(v -> v != null && !v.isNaN() && !v.isInfinite())
+                    .findFirst()
+                    .orElse(null);
+            if (firstNumeric != null) {
+                m.setValue(firstNumeric);
+            }
+        }
+
+        return measurementRepository.save(m);
     }
 }

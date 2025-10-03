@@ -1,8 +1,5 @@
 package cz.mendelu.cenagrivet.domain.measurement;
 
-import cz.mendelu.cenagrivet.domain.board.boardCard.models.BoardCard;
-import cz.mendelu.cenagrivet.domain.measurement.MeasurementRequest;
-import cz.mendelu.cenagrivet.domain.measurement.MeasurementResponse;
 import cz.mendelu.cenagrivet.utils.response.ArrayResponse;
 import cz.mendelu.cenagrivet.utils.response.ObjectResponse;
 import cz.mendelu.cenagrivet.utils.exceptions.NotFoundException;
@@ -10,7 +7,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -33,20 +30,55 @@ public class MeasurementController {
         m.setValue(req.getValue());
         m.setType(req.getType());
         m.setUnit(req.getUnit());
-        m.setTimestamp(Instant.ofEpochMilli(req.getTimestamp()));
-
+        m.setTimestamp(req.getTimestamp());
 
         if (req.getBoardCardId() != null) {
-            BoardCard bc = new BoardCard();
+            cz.mendelu.cenagrivet.domain.board.boardCard.models.BoardCard bc = new cz.mendelu.cenagrivet.domain.board.boardCard.models.BoardCard();
             bc.setId(req.getBoardCardId());
             m.setBoardCard(bc);
+        }
+
+        if (req.getValues() != null && !req.getValues().isEmpty()) {
+            List<MeasurementValue> values = new ArrayList<>();
+            for (MeasuredValueRequest v : req.getValues()) {
+                MeasurementValue mv = new MeasurementValue();
+                mv.setOrderIndex(v.getOrderIndex());
+                mv.setName(v.getName());
+                mv.setType(v.getType());
+                mv.setNumberValue(v.getNumberValue());
+                mv.setTextValue(v.getTextValue());
+                mv.setBoolValue(v.getBoolValue());
+                mv.setDateValue(v.getDateValue());
+                mv.setFileUrl(v.getFileUrl());
+                mv.setMeasurement(m);
+                values.add(mv);
+            }
+            m.setValues(values);
+
+            Double firstNumeric = values.stream()
+                    .map(MeasurementValue::getNumberValue)
+                    .filter(v -> v != null && !v.isNaN() && !v.isInfinite())
+                    .findFirst()
+                    .orElse(null);
+            if (firstNumeric != null) m.setValue(firstNumeric);
         }
 
         Measurement saved = service.save(projectId, m);
         return ObjectResponse.of(saved, MeasurementResponse::new);
     }
 
+    @PatchMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    public ObjectResponse<MeasurementResponse> update(
+            @PathVariable Long id,
+            @Valid @RequestBody MeasurementUpdateRequest req
+    ) {
+        Measurement updated = service.update(id, req);
+        return ObjectResponse.of(updated, MeasurementResponse::new);
+    }
+
     @GetMapping("/project/{projectId}")
+    @ResponseStatus(HttpStatus.OK)
     public ArrayResponse<MeasurementResponse> listAll(@PathVariable Long projectId) {
         List<MeasurementResponse> resp = service.listAll(projectId).stream()
                 .map(MeasurementResponse::new)
@@ -54,8 +86,8 @@ public class MeasurementController {
         return new ArrayResponse<>(resp, resp.size());
     }
 
-    /** Seznam měření pro konkrétní kartu */
     @GetMapping("/project/{projectId}/card/{cardId}")
+    @ResponseStatus(HttpStatus.OK)
     public ArrayResponse<MeasurementResponse> listByCard(
             @PathVariable Long projectId,
             @PathVariable Long cardId
@@ -66,8 +98,8 @@ public class MeasurementController {
         return new ArrayResponse<>(resp, resp.size());
     }
 
-    /** Jedno měření */
     @GetMapping("/project/{projectId}/{measurementId}")
+    @ResponseStatus(HttpStatus.OK)
     public ObjectResponse<MeasurementResponse> getOne(
             @PathVariable Long projectId,
             @PathVariable Long measurementId
@@ -75,5 +107,11 @@ public class MeasurementController {
         Measurement m = service.getOne(projectId, measurementId)
                 .orElseThrow(NotFoundException::new);
         return ObjectResponse.of(m, MeasurementResponse::new);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        service.delete(id);
     }
 }

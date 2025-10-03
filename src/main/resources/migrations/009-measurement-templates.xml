@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Measurement templates per project -->
+    <changeSet id="008-measurement-templates" author="Kiki">
+        <createTable tableName="measurement_template">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <column name="name" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="project_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="device_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="measurement_template"
+                baseColumnNames="project_id"
+                referencedTableName="project"
+                referencedColumnNames="id"
+                constraintName="fk_mt_project"
+                onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint
+                baseTableName="measurement_template"
+                baseColumnNames="device_id"
+                referencedTableName="device"
+                referencedColumnNames="id"
+                constraintName="fk_mt_device"/>
+
+        <createIndex tableName="measurement_template" indexName="idx_mt_project_name">
+            <column name="project_id"/>
+            <column name="name"/>
+        </createIndex>
+
+        <!-- Fields -->
+        <createTable tableName="measurement_template_field">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <column name="order_index" type="int">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="type" type="varchar(32)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="required" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="name" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="template_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="measurement_template_field"
+                baseColumnNames="template_id"
+                referencedTableName="measurement_template"
+                referencedColumnNames="id"
+                constraintName="fk_mtf_template"
+                onDelete="CASCADE"/>
+
+        <createIndex tableName="measurement_template_field" indexName="idx_mtf_template_order">
+            <column name="template_id"/>
+            <column name="order_index"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

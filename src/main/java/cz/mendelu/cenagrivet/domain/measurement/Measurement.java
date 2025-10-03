@@ -7,7 +7,9 @@ import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import java.time.Instant;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Data
@@ -29,15 +31,17 @@ public class Measurement {
     private String unit;
 
     @NotNull
-    private Instant timestamp;
+    private Long timestamp;
 
-    // nové:
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "project_id", nullable = false)
     private Project project;
 
-    // nullable:
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "board_card_id")
     private BoardCard boardCard;
+
+    @OneToMany(mappedBy = "measurement", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("orderIndex ASC")
+    private List<MeasurementValue> values = new ArrayList<>();
 }

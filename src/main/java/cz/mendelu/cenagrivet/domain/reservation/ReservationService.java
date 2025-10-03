@@ -5,11 +5,13 @@ import cz.mendelu.cenagrivet.domain.reservation.device.Device;
 import cz.mendelu.cenagrivet.domain.reservation.device.DeviceRepository;
 import cz.mendelu.cenagrivet.domain.users.User;
 import cz.mendelu.cenagrivet.domain.users.UserService;
+import cz.mendelu.cenagrivet.utils.exceptions.ConflictException;
 import cz.mendelu.cenagrivet.utils.exceptions.NotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+
 
 @Service
 public class ReservationService {
@@ -45,15 +47,26 @@ public class ReservationService {
     }
 
     public Reservation buildAndValidate(String title, Long start, Long end, Long projectId, String deviceCode, String username, String note) {
+        if (start == null || end == null || end <= start) {
+            throw new IllegalArgumentException("endTime must be greater than startTime");
+        }
         Reservation r = new Reservation();
         r.setTitle(title);
         r.setStartTime(start);
         r.setEndTime(end);
         r.setProject(projectService.getProjectById(projectId).orElseThrow(() -> new NotFoundException("Project not found")));
-        r.setDevice(deviceRepository.findByCode(deviceCode).orElseThrow(() -> new NotFoundException("Device not found")));
+        Device device = deviceRepository.findByCode(deviceCode).orElseThrow(() -> new NotFoundException("Device not found"));
+        r.setDevice(device);
         User owner = userService.findByUsername(username).orElseThrow(() -> new NotFoundException("User not found"));
         r.setOwner(owner);
         r.setNote(note);
+
+        // Kolize na zařízení (napříč projekty)
+        boolean overlap = reservationRepository.existsOverlapForDevice(device.getCode(), start, end, null);
+        if (overlap) {
+            throw new ConflictException("Device is already reserved in the selected time range");
+        }
+
         return r;
     }
 
@@ -67,7 +80,7 @@ public class ReservationService {
                 .orElseThrow(() -> new NotFoundException("Reservation not found"));
 
         if (req.isEmpty()) {
-            return r; // nic k update – lze i vyhodit výjimku
+            return r;
         }
 
         if (req.getTitle() != null && !req.getTitle().isBlank()) {
@@ -80,10 +93,8 @@ public class ReservationService {
         if (req.getEndTime() != null) {
             r.setEndTime(req.getEndTime());
         }
-        if (req.getStartTime() != null && req.getEndTime() != null && r.getEndTime() <= r.getStartTime()) {
-            throw new IllegalArgumentException("endTime must be greater than startTime");
-        }
 
+        // Pokud se mění device
         if (req.getDeviceCode() != null) {
             Device device = deviceRepository.findByCode(req.getDeviceCode())
                     .orElseThrow(() -> new NotFoundException("Device not found"));
@@ -97,9 +108,21 @@ public class ReservationService {
         }
 
         if (req.getNote() != null) {
-            // note může být prázdný string (=> null) nebo text
             String note = req.getNote().trim();
             r.setNote(note.isEmpty() ? null : note);
+        }
+
+        // Po aplikaci změn: validace času
+        if (r.getEndTime() == null || r.getStartTime() == null || r.getEndTime() <= r.getStartTime()) {
+            throw new IllegalArgumentException("endTime must be greater than startTime");
+        }
+
+        // Kolize na zařízení (vyloučit aktuální ID)
+        boolean overlap = reservationRepository.existsOverlapForDevice(
+                r.getDevice().getCode(), r.getStartTime(), r.getEndTime(), r.getId()
+        );
+        if (overlap) {
+            throw new ConflictException("Device is already reserved in the selected time range");
         }
 
         return reservationRepository.save(r);

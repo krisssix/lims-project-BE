@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Vícehodnotové měření: tabulka measurement_value -->
+    <changeSet id="createMeasurementValueTable" author="Kiki">
+        <createTable tableName="measurement_value">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <column name="order_index" type="int">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="name" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="type" type="varchar(32)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="number_value" type="double"/>
+            <column name="text_value" type="varchar(4000)"/>
+            <column name="bool_value" type="boolean"/>
+            <column name="date_value" type="bigint"/>
+            <column name="file_url" type="varchar(1024)"/>
+
+            <column name="measurement_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="measurement_value"
+                baseColumnNames="measurement_id"
+                referencedTableName="measurement"
+                referencedColumnNames="id"
+                constraintName="fk_measurement_value__measurement"
+                onDelete="CASCADE"/>
+
+        <createIndex tableName="measurement_value" indexName="idx_mv_measurement">
+            <column name="measurement_id"/>
+        </createIndex>
+
+        <createIndex tableName="measurement_value" indexName="idx_mv_measurement_order">
+            <column name="measurement_id"/>
+            <column name="order_index"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>
