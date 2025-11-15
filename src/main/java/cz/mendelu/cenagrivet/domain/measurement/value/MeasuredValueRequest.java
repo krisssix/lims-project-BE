@@ -1,4 +1,4 @@
-package cz.mendelu.cenagrivet.domain.measurement;
+package cz.mendelu.cenagrivet.domain.measurement.value;
 
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;

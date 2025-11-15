@@ -1,5 +1,6 @@
 package cz.mendelu.cenagrivet.domain.measurement;
 
+import cz.mendelu.cenagrivet.domain.measurement.value.MeasuredValueRequest;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -11,17 +12,18 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class MeasurementRequest {
-    @NotNull
-    private Double value;   // keep – we’ll fill with first numeric for legacy/sorting
-    @NotNull
-    private String type;
-    @NotNull
-    private String unit;
-    @NotNull
-    private Long timestamp;
+    @NotNull private Double value;
+    @NotNull private String type;
+    @NotNull private String unit;
+    @NotNull private Long timestamp;
 
     private Long boardCardId;
 
-    // NEW
+    private Long templateId;      // optional
+    private String groupId;       // optional
+    private String note;          // optional
+
+    private String measuredByUsername;
+
     private List<MeasuredValueRequest> values;
 }

@@ -1,4 +1,4 @@
-package cz.mendelu.cenagrivet.domain.measurement;
+package cz.mendelu.cenagrivet.domain.measurement.value;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

@@ -2,12 +2,15 @@ package cz.mendelu.cenagrivet.domain.measurement;
 
 import cz.mendelu.cenagrivet.domain.board.boardCard.BoardCardRepository;
 import cz.mendelu.cenagrivet.domain.board.boardCard.models.BoardCard;
+import cz.mendelu.cenagrivet.domain.measurement.value.MeasuredValueRequest;
+import cz.mendelu.cenagrivet.domain.measurement.value.MeasurementValue;
 import cz.mendelu.cenagrivet.domain.project.Project;
 import cz.mendelu.cenagrivet.domain.project.ProjectService;
 import cz.mendelu.cenagrivet.utils.exceptions.NotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -44,7 +47,7 @@ public class MeasurementService {
         }
 
         if (m.getTimestamp() == null) {
-            m.setTimestamp(System.currentTimeMillis());
+            m.setTimestamp(Instant.now());
         }
         return measurementRepository.save(m);
     }
@@ -68,7 +71,6 @@ public class MeasurementService {
     }
 
     public void delete(Long id) {
-        // vyhoď 404, pokud neexistuje
         Measurement m = measurementRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Measurement not found"));
         measurementRepository.delete(m);
@@ -81,11 +83,11 @@ public class MeasurementService {
 
         if (req.getType() != null) m.setType(req.getType());
         if (req.getUnit() != null) m.setUnit(req.getUnit());
-        if (req.getTimestamp() != null) m.setTimestamp(req.getTimestamp());
+        if (req.getTimestamp() != null) m.setTimestamp(Instant.ofEpochMilli(req.getTimestamp()));
         if (req.getValue() != null) m.setValue(req.getValue());
+        if (req.getNote() != null) m.setNote(req.getNote());
 
         if (req.getValues() != null) {
-            // replace values (orphanRemoval=true on entity)
             m.getValues().clear();
             for (MeasuredValueRequest v : req.getValues()) {
                 MeasurementValue mv = new MeasurementValue();
@@ -100,17 +102,13 @@ public class MeasurementService {
                 mv.setMeasurement(m);
                 m.getValues().add(mv);
             }
-            // Recompute primary value as first numeric if present
             Double firstNumeric = m.getValues().stream()
                     .map(MeasurementValue::getNumberValue)
                     .filter(v -> v != null && !v.isNaN() && !v.isInfinite())
                     .findFirst()
                     .orElse(null);
-            if (firstNumeric != null) {
-                m.setValue(firstNumeric);
-            }
+            if (firstNumeric != null) m.setValue(firstNumeric);
         }
-
         return measurementRepository.save(m);
     }
 }

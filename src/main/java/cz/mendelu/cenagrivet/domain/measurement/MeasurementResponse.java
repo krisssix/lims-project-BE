@@ -1,5 +1,6 @@
-package  cz.mendelu.cenagrivet.domain.measurement;
+package cz.mendelu.cenagrivet.domain.measurement;
 
+import cz.mendelu.cenagrivet.domain.measurement.value.MeasuredValueResponse;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -15,7 +16,8 @@ public class MeasurementResponse {
     private String unit;
     private Long timestamp;
     private Long boardCardId;
-
+    private String note;
+    private String measuredByUsername;
     private List<MeasuredValueResponse> values;
 
     public MeasurementResponse(Measurement m) {
@@ -23,9 +25,12 @@ public class MeasurementResponse {
         this.value = m.getValue();
         this.type = m.getType();
         this.unit = m.getUnit();
-        this.timestamp = m.getTimestamp();
+        this.timestamp = m.getTimestamp() != null ? m.getTimestamp().toEpochMilli() : null;
         this.boardCardId = (m.getBoardCard() != null ? m.getBoardCard().getId() : null);
-        this.values = m.getValues() == null ? List.of()
+        this.note = m.getNote();
+        this.measuredByUsername = m.getMeasuredByUsername();
+        this.values = m.getValues() == null
+                ? List.of()
                 : m.getValues().stream().map(MeasuredValueResponse::new).collect(Collectors.toList());
     }
 }

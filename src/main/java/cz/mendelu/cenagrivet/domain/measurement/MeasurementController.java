@@ -1,12 +1,17 @@
 package cz.mendelu.cenagrivet.domain.measurement;
 
+import cz.mendelu.cenagrivet.domain.measurement.value.MeasuredValueRequest;
+import cz.mendelu.cenagrivet.domain.measurement.value.MeasurementValue;
+import cz.mendelu.cenagrivet.utils.exceptions.NotFoundException;
 import cz.mendelu.cenagrivet.utils.response.ArrayResponse;
 import cz.mendelu.cenagrivet.utils.response.ObjectResponse;
-import cz.mendelu.cenagrivet.utils.exceptions.NotFoundException;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -24,16 +29,24 @@ public class MeasurementController {
     @ResponseStatus(HttpStatus.CREATED)
     public ObjectResponse<MeasurementResponse> create(
             @PathVariable Long projectId,
-            @Valid @RequestBody MeasurementRequest req
+            @Valid @RequestBody MeasurementRequest req,
+            @AuthenticationPrincipal Jwt jwt
     ) {
         Measurement m = new Measurement();
         m.setValue(req.getValue());
         m.setType(req.getType());
         m.setUnit(req.getUnit());
-        m.setTimestamp(req.getTimestamp());
+        m.setTimestamp(Instant.ofEpochMilli(req.getTimestamp()));
+        m.setNote(req.getNote());
+
+        if (jwt != null) {
+            String username = jwt.getClaim("preferred_username");
+            m.setMeasuredByUsername(username);
+        }
 
         if (req.getBoardCardId() != null) {
-            cz.mendelu.cenagrivet.domain.board.boardCard.models.BoardCard bc = new cz.mendelu.cenagrivet.domain.board.boardCard.models.BoardCard();
+            cz.mendelu.cenagrivet.domain.board.boardCard.models.BoardCard bc =
+                    new cz.mendelu.cenagrivet.domain.board.boardCard.models.BoardCard();
             bc.setId(req.getBoardCardId());
             m.setBoardCard(bc);
         }

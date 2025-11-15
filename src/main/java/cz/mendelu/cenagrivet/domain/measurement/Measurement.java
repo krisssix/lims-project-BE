@@ -1,13 +1,17 @@
 package cz.mendelu.cenagrivet.domain.measurement;
 
 import cz.mendelu.cenagrivet.domain.board.boardCard.models.BoardCard;
+import cz.mendelu.cenagrivet.domain.measurement.template.MeasurementTemplate;
+import cz.mendelu.cenagrivet.domain.measurement.value.MeasurementValue;
 import cz.mendelu.cenagrivet.domain.project.Project;
+import cz.mendelu.cenagrivet.utils.jpa.InstantToLongMillisConverter;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,22 +20,16 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Measurement {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull
     private Double value;
-
-    @NotNull
     private String type;
-
-    @NotNull
     private String unit;
 
     @NotNull
-    private Long timestamp;
+    @Convert(converter = InstantToLongMillisConverter.class)
+    private Instant timestamp; // uložené v DB jako BIGINT (epoch ms)
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "project_id", nullable = false)
@@ -40,6 +38,19 @@ public class Measurement {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "board_card_id")
     private BoardCard boardCard;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "template_id")
+    private MeasurementTemplate template;
+
+    @Column(name = "group_id", length = 128)
+    private String groupId;
+
+    @Column(name = "note", length = 2048)
+    private String note;
+
+    @Column(name = "measured_by_username", length = 255)
+    private String measuredByUsername;
 
     @OneToMany(mappedBy = "measurement", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("orderIndex ASC")

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+          http://www.liquibase.org/xml/ns/dbchangelog
+          http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- 010-01: measurement musí existovat -->
+    <changeSet id="010-01-measurement-exists" author="lims">
+        <preConditions onFail="HALT" onError="HALT"
+                       onFailMessage="Table 'measurement' must exist before upgrade (include 002-measurement.xml first)">
+            <tableExists tableName="measurement"/>
+        </preConditions>
+    </changeSet>
+
+    <!-- 010-02: add group_id -->
+    <changeSet id="010-02-add-group-id" author="lims">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="measurement" columnName="group_id"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="measurement">
+            <column name="group_id" type="varchar(128)"/>
+        </addColumn>
+        <createIndex tableName="measurement" indexName="idx_measurement_group_id">
+            <column name="group_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="measurement" indexName="idx_measurement_group_id"/>
+            <dropColumn tableName="measurement" columnName="group_id"/>
+        </rollback>
+    </changeSet>
+
+    <!-- 010-03: add note -->
+    <changeSet id="010-03-add-note" author="lims">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="measurement" columnName="note"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="measurement">
+            <column name="note" type="varchar(2048)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="measurement" columnName="note"/>
+        </rollback>
+    </changeSet>
+
+    <!-- 010-04: add template_id -->
+    <changeSet id="010-04-add-template-id" author="lims">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="measurement" columnName="template_id"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="measurement">
+            <column name="template_id" type="bigint"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="measurement" columnName="template_id"/>
+        </rollback>
+    </changeSet>
+
+    <!-- 010-05: FK template_id -> measurement_template.id (vyžaduje 009) -->
+    <changeSet id="010-05-add-fk-template" author="lims">
+        <preConditions onFail="HALT" onError="HALT"
+                       onFailMessage="Table 'measurement_template' must exist before FK (ensure 009-measurement-templates.xml runs before this)">
+            <tableExists tableName="measurement_template"/>
+            <not>
+                <foreignKeyConstraintExists foreignKeyName="fk_measurement_template"/>
+            </not>
+        </preConditions>
+        <addForeignKeyConstraint
+                baseTableName="measurement"
+                baseColumnNames="template_id"
+                referencedTableName="measurement_template"
+                referencedColumnNames="id"
+                constraintName="fk_measurement_template"
+                onDelete="SET NULL"/>
+        <createIndex tableName="measurement" indexName="idx_measurement_template">
+            <column name="template_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="measurement" indexName="idx_measurement_template"/>
+            <dropForeignKeyConstraint baseTableName="measurement" constraintName="fk_measurement_template"/>
+        </rollback>
+    </changeSet>
+
+    <!-- 010-06: pomocné indexy (idempotentně) -->
+    <changeSet id="010-06-indexes" author="lims">
+        <preConditions onFail="MARK_RAN"/>
+        <createIndex tableName="measurement" indexName="idx_measurement_project_time">
+            <column name="project_id"/>
+            <column name="timestamp"/>
+        </createIndex>
+        <createIndex tableName="measurement" indexName="idx_measurement_board_card">
+            <column name="board_card_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="measurement" indexName="idx_measurement_project_time"/>
+            <dropIndex tableName="measurement" indexName="idx_measurement_board_card"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
