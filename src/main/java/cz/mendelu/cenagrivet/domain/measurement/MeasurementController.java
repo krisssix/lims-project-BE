@@ -16,14 +16,23 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Measurement REST controller.
+ * Supports multi-record session via MeasurementValue.recordIndex.
+ * Existing clients that do not send recordIndex will default to 1 (handled in service).
+ */
 @RestController
 @RequestMapping("/measurements")
 @CrossOrigin(origins = "http://localhost:3000")
 public class MeasurementController {
+
     private final MeasurementService service;
+
     public MeasurementController(MeasurementService service) {
         this.service = service;
     }
+
+    /* ---------------- CREATE ---------------- */
 
     @PostMapping("/project/{projectId}")
     @ResponseStatus(HttpStatus.CREATED)
@@ -38,10 +47,14 @@ public class MeasurementController {
         m.setUnit(req.getUnit());
         m.setTimestamp(Instant.ofEpochMilli(req.getTimestamp()));
         m.setNote(req.getNote());
+        m.setMeasuredByUsername(req.getMeasuredByUsername());
 
+        // prefer Keycloak principal over raw request if present
         if (jwt != null) {
             String username = jwt.getClaim("preferred_username");
-            m.setMeasuredByUsername(username);
+            if (username != null && !username.isBlank()) {
+                m.setMeasuredByUsername(username);
+            }
         }
 
         if (req.getBoardCardId() != null) {
@@ -55,7 +68,8 @@ public class MeasurementController {
             List<MeasurementValue> values = new ArrayList<>();
             for (MeasuredValueRequest v : req.getValues()) {
                 MeasurementValue mv = new MeasurementValue();
-                mv.setOrderIndex(v.getOrderIndex());
+                mv.setOrderIndex(v.getOrderIndex() != null ? v.getOrderIndex() : 0);
+                mv.setRecordIndex(v.getRecordIndex() != null ? v.getRecordIndex() : 1); // NEW
                 mv.setName(v.getName());
                 mv.setType(v.getType());
                 mv.setNumberValue(v.getNumberValue());
@@ -73,12 +87,16 @@ public class MeasurementController {
                     .filter(v -> v != null && !v.isNaN() && !v.isInfinite())
                     .findFirst()
                     .orElse(null);
-            if (firstNumeric != null) m.setValue(firstNumeric);
+            if (firstNumeric != null) {
+                m.setValue(firstNumeric);
+            }
         }
 
         Measurement saved = service.save(projectId, m);
         return ObjectResponse.of(saved, MeasurementResponse::new);
     }
+
+    /* ---------------- UPDATE ---------------- */
 
     @PatchMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
@@ -89,6 +107,8 @@ public class MeasurementController {
         Measurement updated = service.update(id, req);
         return ObjectResponse.of(updated, MeasurementResponse::new);
     }
+
+    /* ---------------- READ LIST ---------------- */
 
     @GetMapping("/project/{projectId}")
     @ResponseStatus(HttpStatus.OK)
@@ -111,6 +131,8 @@ public class MeasurementController {
         return new ArrayResponse<>(resp, resp.size());
     }
 
+    /* ---------------- READ ONE ---------------- */
+
     @GetMapping("/project/{projectId}/{measurementId}")
     @ResponseStatus(HttpStatus.OK)
     public ObjectResponse<MeasurementResponse> getOne(
@@ -121,6 +143,8 @@ public class MeasurementController {
                 .orElseThrow(NotFoundException::new);
         return ObjectResponse.of(m, MeasurementResponse::new);
     }
+
+    /* ---------------- DELETE ---------------- */
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

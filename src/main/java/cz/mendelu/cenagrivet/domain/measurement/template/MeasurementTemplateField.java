@@ -1,10 +1,7 @@
 package cz.mendelu.cenagrivet.domain.measurement.template;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 @Entity
 @Data

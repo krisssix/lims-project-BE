@@ -1,6 +1,5 @@
 package cz.mendelu.cenagrivet.domain.measurement;
 
-import cz.mendelu.cenagrivet.utils.exceptions.NotFoundException;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.bind.annotation.*;
 

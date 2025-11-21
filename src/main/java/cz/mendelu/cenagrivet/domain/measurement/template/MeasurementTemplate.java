@@ -3,11 +3,8 @@ package cz.mendelu.cenagrivet.domain.measurement.template;
 import cz.mendelu.cenagrivet.domain.project.Project;
 import cz.mendelu.cenagrivet.domain.reservation.device.Device;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Entity
