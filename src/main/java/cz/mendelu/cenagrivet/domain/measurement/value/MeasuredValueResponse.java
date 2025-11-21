@@ -1,13 +1,16 @@
 package cz.mendelu.cenagrivet.domain.measurement.value;
 
-import lombok.AllArgsConstructor;
 import lombok.Data;
 
+/**
+ * DTO pro přenos hodnoty směrem ven (GET detail měření).
+ * Přidáno pole recordIndex.
+ */
 @Data
-@AllArgsConstructor
 public class MeasuredValueResponse {
     private Long id;
     private Integer orderIndex;
+    private Integer recordIndex;
     private String name;
     private String type;
 
@@ -17,15 +20,16 @@ public class MeasuredValueResponse {
     private Long dateValue;
     private String fileUrl;
 
-    public MeasuredValueResponse(MeasurementValue v) {
-        this.id = v.getId();
-        this.orderIndex = v.getOrderIndex();
-        this.name = v.getName();
-        this.type = v.getType();
-        this.numberValue = v.getNumberValue();
-        this.textValue = v.getTextValue();
-        this.boolValue = v.getBoolValue();
-        this.dateValue = v.getDateValue();
-        this.fileUrl = v.getFileUrl();
+    public MeasuredValueResponse(MeasurementValue mv) {
+        this.id = mv.getId();
+        this.orderIndex = mv.getOrderIndex();
+        this.recordIndex = mv.getRecordIndex();
+        this.name = mv.getName();
+        this.type = mv.getType();
+        this.numberValue = mv.getNumberValue();
+        this.textValue = mv.getTextValue();
+        this.boolValue = mv.getBoolValue();
+        this.dateValue = mv.getDateValue();
+        this.fileUrl = mv.getFileUrl();
     }
 }

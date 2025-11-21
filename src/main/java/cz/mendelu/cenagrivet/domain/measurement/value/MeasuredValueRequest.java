@@ -9,11 +9,13 @@ import lombok.Data;
 public class MeasuredValueRequest {
     @NotNull
     private Integer orderIndex;
+
     @NotEmpty
     private String name;
     @NotEmpty
     private String type;
 
+    private Integer recordIndex;
     private Double numberValue;
     private String textValue;
     private Boolean boolValue;

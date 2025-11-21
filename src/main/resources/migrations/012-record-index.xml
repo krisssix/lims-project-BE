@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+      http://www.liquibase.org/xml/ns/dbchangelog
+      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      Přidání dimenze record_index do measurement_value (více záznamů v jednom měření).
+      - Zpětná kompatibilita: staré řádky dostanou DEFAULT 1.
+      - Index (measurement_id, record_index, order_index) pro rychlé dotazy nad konkrétním záznamem.
+      - Idempotentní: pokud sloupec existuje, changeSet se označí jako MARK_RAN.
+    -->
+
+    <changeSet id="012-01-add-record-index-column" author="Kiki">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="measurement_value" columnName="record_index"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="measurement_value">
+            <column name="record_index" type="int" defaultValueNumeric="1">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="measurement_value" columnName="record_index"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="012-02-index-measurement-record-order" author="Kiki">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists tableName="measurement_value" indexName="idx_mv_measurement_record_order"/>
+            </not>
+        </preConditions>
+        <createIndex tableName="measurement_value" indexName="idx_mv_measurement_record_order">
+            <column name="measurement_id"/>
+            <column name="record_index"/>
+            <column name="order_index"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="measurement_value" indexName="idx_mv_measurement_record_order"/>
+        </rollback>
+    </changeSet>
+
+    <!-- Pomocný index pouze pro (measurement_id, record_index) – pokud bude potřeba samostatný přístup k celému recordu -->
+    <changeSet id="012-03-index-measurement-record" author="Kiki">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists tableName="measurement_value" indexName="idx_mv_measurement_record"/>
+            </not>
+        </preConditions>
+        <createIndex tableName="measurement_value" indexName="idx_mv_measurement_record">
+            <column name="measurement_id"/>
+            <column name="record_index"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="measurement_value" indexName="idx_mv_measurement_record"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
