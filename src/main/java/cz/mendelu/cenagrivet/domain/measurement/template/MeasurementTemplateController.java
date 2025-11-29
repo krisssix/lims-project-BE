@@ -1,5 +1,6 @@
 package cz.mendelu.cenagrivet.domain.measurement.template;
 
+import cz.mendelu.cenagrivet.domain.measurement.value.MeasuredValueRequest;
 import cz.mendelu.cenagrivet.utils.response.ArrayResponse;
 import cz.mendelu.cenagrivet.utils.response.ObjectResponse;
 import jakarta.validation.Valid;
@@ -28,15 +29,15 @@ public class MeasurementTemplateController {
         return new ArrayResponse<>(items, items.size());
     }
 
-    @PostMapping("/project/{projectId}")
-    @ResponseStatus(HttpStatus.CREATED)
-    public ObjectResponse<MeasurementTemplateResponse> create(
-            @PathVariable Long projectId,
-            @Valid @RequestBody MeasurementTemplateRequest req
-    ) {
-        MeasurementTemplate saved = service.create(projectId, req);
-        return ObjectResponse.of(saved, MeasurementTemplateResponse::new);
-    }
+    //@PostMapping("/project/{projectId}")
+    //@ResponseStatus(HttpStatus.CREATED)
+    //public ObjectResponse<MeasurementTemplateResponse> create(
+    //        @PathVariable Long projectId,
+    //        @Valid @RequestBody MeasurementTemplateRequest req
+    //) {
+    //    MeasurementTemplate saved = service.create(projectId, req);
+    //    return ObjectResponse.of(saved, MeasurementTemplateResponse::new);
+    //}
 
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
@@ -57,5 +58,25 @@ public class MeasurementTemplateController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
         service.delete(id);
+    }
+
+    @PostMapping("/project/{projectId}")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ObjectResponse<MeasurementTemplateResponse> create(
+            @PathVariable Long projectId,
+            @Valid @RequestBody MeasurementTemplateRequest req
+    ) {
+        System.out.println("=== INCOMING VALUES ===");
+        if (req.getValues() != null) {
+            for (MeasuredValueRequest v : req.getValues()) {
+                System.out.println("  name=" + v.getName() +
+                        ", blockIndex=" + v. getBlockIndex() +
+                        ", recordIndex=" + v.getRecordIndex() +
+                        ", orderIndex=" + v. getOrderIndex());
+            }
+        }
+        System.out.println("### HIT MeasurementTemplateController.create(" + projectId + ") ###");
+        MeasurementTemplate saved = service.create(projectId, req);
+        return ObjectResponse.of(saved, MeasurementTemplateResponse::new);
     }
 }

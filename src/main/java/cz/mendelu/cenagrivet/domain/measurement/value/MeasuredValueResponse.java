@@ -2,15 +2,12 @@ package cz.mendelu.cenagrivet.domain.measurement.value;
 
 import lombok.Data;
 
-/**
- * DTO pro přenos hodnoty směrem ven (GET detail měření).
- * Přidáno pole recordIndex.
- */
 @Data
 public class MeasuredValueResponse {
     private Long id;
     private Integer orderIndex;
     private Integer recordIndex;
+    private Integer blockIndex;
     private String name;
     private String type;
 
@@ -24,6 +21,7 @@ public class MeasuredValueResponse {
         this.id = mv.getId();
         this.orderIndex = mv.getOrderIndex();
         this.recordIndex = mv.getRecordIndex();
+        this.blockIndex = mv.getBlockIndex();
         this.name = mv.getName();
         this.type = mv.getType();
         this.numberValue = mv.getNumberValue();

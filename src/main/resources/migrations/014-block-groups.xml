@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="014-01-add-block-index-column" author="Kiki">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="measurement_value"/>
+            <not>
+                <columnExists tableName="measurement_value" columnName="block_index"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="measurement_value">
+            <column name="block_index" type="int" defaultValueNumeric="1">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="measurement_value" columnName="block_index"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="014-02-index-measurement-block-record-order" author="Kiki">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists tableName="measurement_value" indexName="idx_mv_measurement_block_record_order"/>
+            </not>
+        </preConditions>
+        <createIndex tableName="measurement_value" indexName="idx_mv_measurement_block_record_order">
+            <column name="measurement_id"/>
+            <column name="block_index"/>
+            <column name="record_index"/>
+            <column name="order_index"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="measurement_value" indexName="idx_mv_measurement_block_record_order"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

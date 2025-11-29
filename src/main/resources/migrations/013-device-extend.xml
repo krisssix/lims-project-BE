@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="016-01-add-device-active" author="Kiki">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="device"/>
+            <not><columnExists tableName="device" columnName="active"/></not>
+        </preConditions>
+        <addColumn tableName="device">
+            <column name="active" type="boolean" defaultValueBoolean="true">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+        <addNotNullConstraint tableName="device" columnName="active" columnDataType="boolean"/>
+
+        <createIndex tableName="device" indexName="idx_device_active_name">
+            <column name="active"/>
+            <column name="name"/>
+        </createIndex>
+
+        <rollback>
+            <dropIndex tableName="device" indexName="idx_device_active_name"/>
+            <dropColumn tableName="device" columnName="active"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

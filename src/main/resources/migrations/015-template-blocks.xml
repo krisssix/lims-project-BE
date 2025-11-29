@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+          http://www.liquibase.org/xml/ns/dbchangelog
+          http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Tabulka bloků -->
+    <changeSet id="015-01-create-measurement-template-block" author="Kiki">
+        <preConditions onFail="HALT">
+            <tableExists tableName="measurement_template"/>
+        </preConditions>
+        <createTable tableName="measurement_template_block">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="block_index" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="title" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="template_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint
+                baseTableName="measurement_template_block"
+                baseColumnNames="template_id"
+                referencedTableName="measurement_template"
+                referencedColumnNames="id"
+                constraintName="fk_mtb_template"
+                onDelete="CASCADE"/>
+        <createIndex tableName="measurement_template_block" indexName="idx_mtb_template_block">
+            <column name="template_id"/>
+            <column name="block_index"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- Přidání sloupce block_id do measurement_template_field -->
+    <changeSet id="015-02-add-block-id-to-field" author="Kiki">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="measurement_template_field"/>
+            <not>
+                <columnExists tableName="measurement_template_field" columnName="block_id"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="measurement_template_field">
+            <column name="block_id" type="bigint"/>
+        </addColumn>
+        <addForeignKeyConstraint
+                baseTableName="measurement_template_field"
+                baseColumnNames="block_id"
+                referencedTableName="measurement_template_block"
+                referencedColumnNames="id"
+                constraintName="fk_mtf_block"
+                onDelete="SET NULL"/>
+        <createIndex tableName="measurement_template_field" indexName="idx_mtf_block">
+            <column name="block_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="measurement_template_field" indexName="idx_mtf_block"/>
+            <dropForeignKeyConstraint baseTableName="measurement_template_field" constraintName="fk_mtf_block"/>
+            <dropColumn tableName="measurement_template_field" columnName="block_id"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

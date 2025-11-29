@@ -2,12 +2,11 @@
 <databaseChangeLog
         xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-        xsi:schemaLocation="
-          http://www.liquibase.org/xml/ns/dbchangelog
-          http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
     <!-- 010-01: measurement musí existovat -->
-    <changeSet id="010-01-measurement-exists" author="lims">
+    <changeSet id="010-01-measurement-exists" author="Kiki">
         <preConditions onFail="HALT" onError="HALT"
                        onFailMessage="Table 'measurement' must exist before upgrade (include 002-measurement.xml first)">
             <tableExists tableName="measurement"/>
@@ -15,7 +14,7 @@
     </changeSet>
 
     <!-- 010-02: add group_id -->
-    <changeSet id="010-02-add-group-id" author="lims">
+    <changeSet id="010-02-add-group-id" author="Kiki">
         <preConditions onFail="MARK_RAN">
             <not>
                 <columnExists tableName="measurement" columnName="group_id"/>
@@ -34,7 +33,7 @@
     </changeSet>
 
     <!-- 010-03: add note -->
-    <changeSet id="010-03-add-note" author="lims">
+    <changeSet id="010-03-add-note" author="Kiki">
         <preConditions onFail="MARK_RAN">
             <not>
                 <columnExists tableName="measurement" columnName="note"/>
@@ -49,7 +48,7 @@
     </changeSet>
 
     <!-- 010-04: add template_id -->
-    <changeSet id="010-04-add-template-id" author="lims">
+    <changeSet id="010-04-add-template-id" author="Kiki">
         <preConditions onFail="MARK_RAN">
             <not>
                 <columnExists tableName="measurement" columnName="template_id"/>
@@ -64,7 +63,7 @@
     </changeSet>
 
     <!-- 010-05: FK template_id -> measurement_template.id (vyžaduje 009) -->
-    <changeSet id="010-05-add-fk-template" author="lims">
+    <changeSet id="010-05-add-fk-template" author="Kiki">
         <preConditions onFail="HALT" onError="HALT"
                        onFailMessage="Table 'measurement_template' must exist before FK (ensure 009-measurement-templates.xml runs before this)">
             <tableExists tableName="measurement_template"/>
@@ -89,7 +88,7 @@
     </changeSet>
 
     <!-- 010-06: pomocné indexy (idempotentně) -->
-    <changeSet id="010-06-indexes" author="lims">
+    <changeSet id="010-06-indexes" author="Kiki">
         <preConditions onFail="MARK_RAN"/>
         <createIndex tableName="measurement" indexName="idx_measurement_project_time">
             <column name="project_id"/>

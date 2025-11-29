@@ -14,4 +14,8 @@ public class TemplateFieldRequest {
     private Boolean required;
     @NotEmpty
     private String name;
+
+    private Integer blockIndex;
+
+    private String blockTitle;
 }

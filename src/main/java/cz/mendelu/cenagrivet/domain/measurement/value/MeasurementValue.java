@@ -1,23 +1,11 @@
-package cz.mendelu.cenagrivet.domain.measurement.value;
+package cz.mendelu.cenagrivet.domain.measurement. value;
 
-import cz.mendelu.cenagrivet.domain.measurement.Measurement;
+import cz.mendelu. cenagrivet. domain.measurement. Measurement;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints. NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.NoArgsConstructor;
-
-/**
- * Jednotlivá hodnota měření (sloupec) v konkrétním záznamu (recordu) dané session.
- * Více recordů (opakování) je realizováno přes pole recordIndex.
- *
- * Backward compatibility:
- *  - Starší data bez recordIndex dostanou hodnotu 1 (DB default).
- *  - recordIndex = 1 znamená první (a často jediný) záznam.
- *
- * Indexy (viz Liquibase):
- *  - (measurement_id, record_index, order_index) pro rychlý výběr pořadí hodnot v konkrétním recordu.
- */
+import lombok. NoArgsConstructor;
 
 @Entity
 @Data
@@ -27,7 +15,7 @@ import lombok.NoArgsConstructor;
 public class MeasurementValue {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType. IDENTITY)
     private Long id;
 
     @NotNull
@@ -36,7 +24,11 @@ public class MeasurementValue {
 
     @NotNull
     @Column(name = "record_index", nullable = false)
-    private Integer recordIndex = 1; // NEW
+    private Integer recordIndex = 1;
+
+    @NotNull
+    @Column(name = "block_index", nullable = false)
+    private Integer blockIndex = 1;
 
     @NotNull
     @Column(name = "name", nullable = false, length = 255)
@@ -44,7 +36,7 @@ public class MeasurementValue {
 
     @NotNull
     @Column(name = "type", nullable = false, length = 32)
-    private String type; // 'float'|'int'|'text'|'file'|'bool'|'date'
+    private String type;
 
     @Column(name = "number_value")
     private Double numberValue;
@@ -56,12 +48,12 @@ public class MeasurementValue {
     private Boolean boolValue;
 
     @Column(name = "date_value")
-    private Long dateValue; // epoch ms (pro jednoduchost)
+    private Long dateValue;
 
     @Column(name = "file_url", length = 1024)
     private String fileUrl;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType. LAZY, optional = false)
     @JoinColumn(name = "measurement_id", nullable = false)
     private Measurement measurement;
 }

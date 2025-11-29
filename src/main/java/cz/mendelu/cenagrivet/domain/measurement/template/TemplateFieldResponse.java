@@ -11,6 +11,9 @@ public class TemplateFieldResponse {
     private String type;
     private Boolean required;
     private String name;
+    private Long blockId;
+    private Integer blockIndex;
+    private String blockTitle;
 
     public TemplateFieldResponse(MeasurementTemplateField f) {
         this.id = f.getId();
@@ -18,5 +21,8 @@ public class TemplateFieldResponse {
         this.type = f.getType();
         this.required = f.getRequired();
         this.name = f.getName();
+        this.blockId = f.getBlock() != null ? f.getBlock().getId() : null;
+        this.blockIndex = f.getBlock() != null ? f.getBlock().getBlockIndex() : null;
+        this.blockTitle = f.getBlock() != null ? f.getBlock().getTitle() : null;
     }
 }
