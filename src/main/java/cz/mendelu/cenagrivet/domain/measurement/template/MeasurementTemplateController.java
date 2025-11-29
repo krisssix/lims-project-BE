@@ -66,15 +66,6 @@ public class MeasurementTemplateController {
             @PathVariable Long projectId,
             @Valid @RequestBody MeasurementTemplateRequest req
     ) {
-        System.out.println("=== INCOMING VALUES ===");
-        if (req.getValues() != null) {
-            for (MeasuredValueRequest v : req.getValues()) {
-                System.out.println("  name=" + v.getName() +
-                        ", blockIndex=" + v. getBlockIndex() +
-                        ", recordIndex=" + v.getRecordIndex() +
-                        ", orderIndex=" + v. getOrderIndex());
-            }
-        }
         System.out.println("### HIT MeasurementTemplateController.create(" + projectId + ") ###");
         MeasurementTemplate saved = service.create(projectId, req);
         return ObjectResponse.of(saved, MeasurementTemplateResponse::new);
