@@ -19,9 +19,9 @@ public class MeasurementRequest {
 
     private Long boardCardId;
 
-    private Long templateId;      // optional
-    private String groupId;       // optional
-    private String note;          // optional
+    private Long templateId;
+    private String groupId;
+    private String note;
 
     private String measuredByUsername;
 

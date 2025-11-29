@@ -32,8 +32,6 @@ public class MeasurementService {
         this.projectService = projectService;
     }
 
-    /* --------------------- CREATE --------------------- */
-
     public Measurement save(Long projectId, Measurement m) {
         Project project = projectService.getProjectById(projectId)
                 .orElseThrow(NotFoundException::new);
@@ -54,18 +52,17 @@ public class MeasurementService {
             m.setTimestamp(Instant.now());
         }
 
-        // Normalizace recordIndex (starší data / klient mohou neposlat)
         if (m.getValues() != null) {
             m.getValues().forEach(v -> {
                 if (v.getRecordIndex() == null) v.setRecordIndex(1);
                 if (v.getOrderIndex() == null) v.setOrderIndex(0);
+                if (v.getBlockIndex() == null) v.setBlockIndex(1);
                 v.setMeasurement(m);
             });
-            // seřadit hodnoty: nejdřív recordIndex, pak orderIndex
             m.getValues().sort(Comparator
-                    .comparing(MeasurementValue::getRecordIndex)
+                    .comparing(MeasurementValue::getBlockIndex)
+                    .thenComparing(MeasurementValue::getRecordIndex)
                     .thenComparing(MeasurementValue::getOrderIndex));
-            // fallback hlavní m.value z první numerické
             Double firstNumeric = m.getValues().stream()
                     .map(MeasurementValue::getNumberValue)
                     .filter(v -> v != null && !v.isNaN() && !v.isInfinite())
@@ -76,8 +73,6 @@ public class MeasurementService {
 
         return measurementRepository.save(m);
     }
-
-    /* --------------------- READ --------------------- */
 
     public List<Measurement> listAll(Long projectId) {
         return measurementRepository.findByProject_IdOrderByTimestampAsc(projectId);
@@ -97,15 +92,11 @@ public class MeasurementService {
                 .filter(m -> m.getProject().getId().equals(projectId));
     }
 
-    /* --------------------- DELETE --------------------- */
-
     public void delete(Long id) {
         Measurement m = measurementRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Measurement not found"));
         measurementRepository.delete(m);
     }
-
-    /* --------------------- UPDATE --------------------- */
 
     @Transactional
     public Measurement update(Long id, MeasurementUpdateRequest req) {
@@ -117,15 +108,15 @@ public class MeasurementService {
         if (req.getTimestamp() != null) m.setTimestamp(Instant.ofEpochMilli(req.getTimestamp()));
         if (req.getValue() != null) m.setValue(req.getValue());
         if (req.getNote() != null) m.setNote(req.getNote());
+        if (req.getMeasuredByUsername() != null) m.setMeasuredByUsername(req.getMeasuredByUsername());
 
         if (req.getValues() != null) {
-            // Vyčistit staré hodnoty (orphanRemoval)
             m.getValues().clear();
-
             for (MeasuredValueRequest v : req.getValues()) {
                 MeasurementValue mv = new MeasurementValue();
                 mv.setOrderIndex(v.getOrderIndex() != null ? v.getOrderIndex() : 0);
-                mv.setRecordIndex(v.getRecordIndex() != null ? v.getRecordIndex() : 1); // NEW
+                mv.setRecordIndex(v.getRecordIndex() != null ? v.getRecordIndex() : 1);
+                mv.setBlockIndex(v.getBlockIndex() != null ? v.getBlockIndex() : 1);
                 mv.setName(v.getName());
                 mv.setType(v.getType());
                 mv.setNumberValue(v.getNumberValue());
@@ -136,13 +127,10 @@ public class MeasurementService {
                 mv.setMeasurement(m);
                 m.getValues().add(mv);
             }
-
-            // Seřadit hodnoty pro deterministické pořadí
             m.getValues().sort(Comparator
-                    .comparing(MeasurementValue::getRecordIndex)
+                    .comparing(MeasurementValue::getBlockIndex)
+                    .thenComparing(MeasurementValue::getRecordIndex)
                     .thenComparing(MeasurementValue::getOrderIndex));
-
-            // Hlavní numeric value (první validní číslo)
             Double firstNumeric = m.getValues().stream()
                     .map(MeasurementValue::getNumberValue)
                     .filter(v -> v != null && !v.isNaN() && !v.isInfinite())

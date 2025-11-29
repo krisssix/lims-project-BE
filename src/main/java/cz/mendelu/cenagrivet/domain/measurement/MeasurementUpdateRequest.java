@@ -16,5 +16,6 @@ public class MeasurementUpdateRequest {
     private String groupId;
     private String note;
 
+    private String measuredByUsername;
     private List<MeasuredValueRequest> values;
 }

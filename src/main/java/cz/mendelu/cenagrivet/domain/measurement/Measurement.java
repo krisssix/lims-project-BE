@@ -53,6 +53,6 @@ public class Measurement {
     private String measuredByUsername;
 
     @OneToMany(mappedBy = "measurement", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("orderIndex ASC")
+    @OrderBy("blockIndex ASC, recordIndex ASC, orderIndex ASC")
     private List<MeasurementValue> values = new ArrayList<>();
 }

@@ -15,15 +15,17 @@ public class Device {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Krátký kód používaný v UI (M1, M2, Spektro1…)
     @NotEmpty
-    @Column(nullable = false)
-    private String code;
+    @Column(nullable = false, length = 64, unique = true, updatable = false)
+    private String code; // krátký kód, immutable (používá se v Measurement.unit)
 
     @NotEmpty
-    @Column(nullable = false)
+    @Column(nullable = false, length = 255)
     private String name;
 
-    // Volitelně barva pro UI (deep-purple, teal…)
+    @Column(length = 64)
     private String color;
+
+    @Column(nullable = false)
+    private Boolean active = Boolean.TRUE;
 }

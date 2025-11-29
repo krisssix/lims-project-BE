@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Data
@@ -20,6 +21,8 @@ public class MeasurementResponse {
     private String measuredByUsername;
     private List<MeasuredValueResponse> values;
 
+    private Map<Integer, Long> blockCounts;
+
     public MeasurementResponse(Measurement m) {
         this.id = m.getId();
         this.value = m.getValue();
@@ -32,5 +35,10 @@ public class MeasurementResponse {
         this.values = m.getValues() == null
                 ? List.of()
                 : m.getValues().stream().map(MeasuredValueResponse::new).collect(Collectors.toList());
+        this.blockCounts = m.getValues() == null
+                ? Map.of()
+                : m.getValues().stream()
+                .collect(Collectors.groupingBy(v -> v.getBlockIndex() == null ? 1 : v.getBlockIndex(),
+                        Collectors.counting()));
     }
 }
