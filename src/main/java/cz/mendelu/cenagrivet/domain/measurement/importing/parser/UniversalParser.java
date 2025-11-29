@@ -10,11 +10,39 @@ import java.util.stream.Collectors;
 
 public class UniversalParser {
 
+    // Statistiky které systém už počítá - budou skipnuty
+    private static final Set<String> COMPUTED_STATS = Set.of(
+            "mean", "avg", "average", "průměr",
+            "std", "stddev", "std dev", "standard deviation", "směrodatná odchylka",
+            "median", "medián",
+            "min", "minimum",
+            "max", "maximum",
+            "rsd", "cv", "coefficient of variation", "variační koeficient",
+            "sum", "součet",
+            "count", "n", "počet",
+            "variance", "var", "rozptyl"
+    );
+
     private static final String[] UNIT_INDICATORS = new String[] {
             "°", "%", "mv", "mv)", "mV", "ms/cm", "s/cm", "mS", "mS/cm",
-            "cm", "nm", "um", "µm", "µ", "μ", "ohm", "kda", "v", "a", "hz", "ppm", "/cm", "/vs", "vs"
+            "cm", "nm", "um", "µm", "µ", "μ", "ohm", "kda", "v", "a", "hz", "ppm", "/cm", "/vs", "vs",
+            "mg", "kg", "g", "ml", "l", "mol", "mmol", "µmol", "mm", "m", "µl"
     };
-    private static final Pattern STATS_ROW = Pattern.compile("^(mean|std|std dev|stddev|rsd|median|avg)\\b", Pattern.CASE_INSENSITIVE);
+
+    private static final Pattern STATS_ROW = Pattern.compile(
+            "^(mean|std|std dev|stddev|rsd|median|avg|min|max|sum|count|variance|var|cv|coefficient|průměr|směrodatná|medián|minimum|maximum|součet|počet|rozptyl)\\b",
+            Pattern.CASE_INSENSITIVE
+    );
+
+    private static final Map<Pattern, String> DEVICE_PATTERNS = Map.of(
+            Pattern.compile("zetasizer", Pattern.CASE_INSENSITIVE), "ZETASIZER",
+            Pattern.compile("spectrophotometer|spektrofotometr", Pattern.CASE_INSENSITIVE), "SPECTROPHOTOMETER",
+            Pattern.compile("hplc", Pattern.CASE_INSENSITIVE), "HPLC",
+            Pattern.compile("gc[\\s-]?ms", Pattern.CASE_INSENSITIVE), "GC-MS",
+            Pattern.compile("microscop|mikroskop", Pattern.CASE_INSENSITIVE), "MICROSCOPE",
+            Pattern.compile("ph[\\s-]? meter", Pattern.CASE_INSENSITIVE), "PH_METER",
+            Pattern.compile("\\bM\\d{1,3}\\b", Pattern.CASE_INSENSITIVE), "GENERIC_M"
+    );
 
     public List<ParsedTable> parse(ImportStartRequest req) {
         String text = sourceText(req);
@@ -38,6 +66,7 @@ public class UniversalParser {
 
         List<ParsedTable> tables = new ArrayList<>();
         int idx = 1;
+
         for (int[] b : blocks) {
             int bStart = b[0], bEnd = b[1];
             if (bEnd - bStart + 1 < 1) continue;
@@ -47,117 +76,44 @@ public class UniversalParser {
 
             List<String> blockLines = new ArrayList<>();
             for (int i = bStart; i <= bEnd; i++) {
-                if (!lines[i].trim().isEmpty()) blockLines.add(lines[i]);
+                if (! lines[i].trim().isEmpty()) blockLines.add(lines[i]);
             }
             if (blockLines.isEmpty()) continue;
 
-            // najdi kandidáta hlavičky (1. řádek s >=2 poli + další řádky mají podobný počet)
-            int candidateHeader = -1;
-            for (int i = 0; i < blockLines.size(); i++) {
-                String[] parts = smartSplit(blockLines.get(i), delimiter);
-                int cols = countNonEmpty(parts);
-                if (cols >= 2) {
-                    int okNext = 0;
-                    for (int k = 1; k <= 2 && (i + k) < blockLines.size(); k++) {
-                        int colsNext = countNonEmpty(smartSplit(blockLines.get(i + k), delimiter));
-                        if (colsNext >= Math.max(2, cols - 1)) okNext++;
-                    }
-                    if (okNext >= 1) { candidateHeader = i; break; }
-                }
-            }
-            if (candidateHeader == -1) {
-                if (blockLines.size() >= 2) candidateHeader = 0;
-                else continue;
+            // Detect block type
+            BlockType blockType = classifyBlock(blockLines, delimiter);
+
+            if (blockType == BlockType.STATS) {
+                // Parse as stats block
+                ParsedTable t = parseStatsBlock(blockLines, delimiter, bStart, idx++);
+                if (t != null) tables.add(t);
+                continue;
             }
 
-            // grid od hlavičky
-            List<List<String>> grid = new ArrayList<>();
-            for (int i = candidateHeader; i < blockLines.size(); i++) {
-                String[] parts = smartSplit(blockLines.get(i), delimiter);
-                List<String> row = Arrays.stream(parts).map(s -> s == null ? "" : s.trim()).collect(Collectors.toList());
-                boolean any = row.stream().anyMatch(v -> v != null && !v.isBlank());
-                if (any) grid.add(row);
-            }
-            if (grid.isEmpty()) continue;
-
-            // multi-row header s jednotkami (right-align merge)
-            List<String> headerRow0 = grid.get(0);
-            List<String> mergedHeaders = new ArrayList<>(headerRow0);
-            if (grid.size() > 1) {
-                String[] nextParts = grid.get(1).toArray(new String[0]);
-                if (looksLikeUnitRow(nextParts)) {
-                    List<String> unitParts = Arrays.stream(nextParts).map(s -> s == null ? "" : s.trim()).collect(Collectors.toList());
-                    int h = headerRow0.size(), u = unitParts.size();
-                    int offset = Math.max(0, h - u); // zarovnání konce
-                    for (int c = 0; c < h; c++) {
-                        String base = headerRow0.get(c) == null ? "" : headerRow0.get(c).trim();
-                        int unitIdx = c - offset;
-                        String unit = (unitIdx >= 0 && unitIdx < u) ? unitParts.get(unitIdx) : "";
-                        if (!unit.isEmpty()) mergedHeaders.set(c, base.isBlank() ? unit : base + " (" + unit + ")");
-                        else mergedHeaders.set(c, base);
-                    }
-                    // data začínají po druhém řádku
-                    List<List<String>> actualRows = new ArrayList<>();
-                    for (int r = 2; r < grid.size(); r++) actualRows.add(grid.get(r));
-                    grid = new ArrayList<>();
-                    grid.add(mergedHeaders);
-                    grid.addAll(actualRows);
-                } else if (isStatsRow(grid.get(1))) {
-                    // stats blok
-                    ParsedTable t = new ParsedTable();
-                    t.setTableName("stats " + idx++);
-                    t.setDelimiter(delimiter);
-                    t.setStartLineIndex(bStart);
-                    t.setHeaderRowIndex(candidateHeader);
-                    t.setHeaders(headerRow0.stream().map(s -> s == null ? "" : s.trim()).toList());
-                    t.setNormalizedHeaders(t.getHeaders().stream().map(HeaderNormalizer::normalize).toList());
-                    t.setRows(grid.subList(1, grid.size()));
-                    t.setStats(true);
-                    tables.add(t);
-                    continue;
-                }
+            if (blockType == BlockType.KV) {
+                // Parse as key-value metadata block
+                ParsedTable t = parseKvBlock(blockLines, bStart, idx++);
+                if (t != null) tables.add(t);
+                continue;
             }
 
-            // normalizuj délky řádků
-            List<String> headers = new ArrayList<>(mergedHeaders);
-            int cols = headers.size();
-            List<List<String>> rows = new ArrayList<>();
-            for (int r = 1; r < grid.size(); r++) {
-                List<String> row = grid.get(r);
-                if (row.size() < cols) {
-                    List<String> copy = new ArrayList<>(row);
-                    while (copy.size() < cols) copy.add("");
-                    row = copy;
-                } else if (row.size() > cols) {
-                    row = new ArrayList<>(row.subList(0, cols));
-                }
-                rows.add(row);
-            }
-
-            ParsedTable t = new ParsedTable();
-            t.setTableName("Tabulka " + idx++);
-            t.setDelimiter(delimiter);
-            t.setStartLineIndex(bStart);
-            t.setHeaderRowIndex(candidateHeader);
-            t.setHeaders(headers);
-            t.setNormalizedHeaders(headers.stream().map(HeaderNormalizer::normalize).toList());
-            t.setRows(rows);
-            t.setStats(false);
-            tables.add(t);
+            // Default: parse as table
+            ParsedTable t = parseTableBlock(blockLines, delimiter, bStart, idx++);
+            if (t != null) tables.add(t);
         }
 
-        // fallback: celý text jako „jedna tabulka“
+        // Fallback: celý text jako „jedna tabulka"
         if (tables.isEmpty() && text != null && !text.isBlank()) {
             String delimiter = detectDelimiter(text, preferredDelimiter);
-            String[] ls = text.split("\\r?\\n", -1);
+            String[] ls = text.split("\\r? \\n", -1);
             List<List<String>> grid = new ArrayList<>();
             for (String l : ls) {
                 if (l.trim().isEmpty()) continue;
                 grid.add(Arrays.stream(smartSplit(l, delimiter)).map(s -> s == null ? "" : s.trim()).toList());
             }
-            if (!grid.isEmpty()) {
+            if (! grid.isEmpty()) {
                 List<String> headers = new ArrayList<>(grid.get(0));
-                List<List<String>> rows = grid.size() > 1 ? grid.subList(1, grid.size()) : List.of();
+                List<List<String>> rows = grid.size() > 1 ? filterStatsRows(grid.subList(1, grid.size())) : List.of();
                 ParsedTable t = new ParsedTable();
                 t.setTableName("Tabulka 1");
                 t.setDelimiter(delimiter);
@@ -171,6 +127,207 @@ public class UniversalParser {
         }
 
         return tables;
+    }
+
+    private enum BlockType { TABLE, STATS, KV, SERIES }
+
+    private BlockType classifyBlock(List<String> lines, String delimiter) {
+        if (lines.isEmpty()) return BlockType.TABLE;
+
+        // Check for KV block (key: value pairs)
+        int kvCount = 0;
+        for (String line : lines) {
+            if (line.matches("^[^:=]+[:=][^:=]+$")) {
+                kvCount++;
+            }
+        }
+        if (kvCount >= lines.size() * 0.6) return BlockType.KV;
+
+        // Check for stats block
+        int statsCount = 0;
+        for (String line : lines) {
+            String[] parts = smartSplit(line, delimiter);
+            if (parts.length > 0 && isComputedStat(parts[0].trim())) {
+                statsCount++;
+            }
+        }
+        if (statsCount >= lines.size() * 0.5 && statsCount >= 2) return BlockType.STATS;
+
+        return BlockType.TABLE;
+    }
+
+    private boolean isComputedStat(String value) {
+        if (value == null) return false;
+        String lower = value.toLowerCase(Locale.ROOT).trim();
+
+        // Exact match
+        if (COMPUTED_STATS.contains(lower)) return true;
+
+        // Prefix match
+        for (String stat : COMPUTED_STATS) {
+            if (lower.startsWith(stat)) return true;
+        }
+
+        return false;
+    }
+
+    private List<List<String>> filterStatsRows(List<List<String>> rows) {
+        return rows.stream()
+                .filter(row -> {
+                    if (row.isEmpty()) return true;
+                    String first = row.get(0);
+                    return first == null || !isComputedStat(first);
+                })
+                .collect(Collectors.toList());
+    }
+
+    private ParsedTable parseStatsBlock(List<String> lines, String delimiter, int startLine, int idx) {
+        ParsedTable t = new ParsedTable();
+        t.setTableName("Statistika " + idx);
+        t.setDelimiter(delimiter);
+        t.setStartLineIndex(startLine);
+        t.setHeaderRowIndex(0);
+        t.setStats(true);
+
+        // First line might be header
+        if (! lines.isEmpty()) {
+            String[] firstParts = smartSplit(lines.get(0), delimiter);
+            t.setHeaders(Arrays.stream(firstParts).map(s -> s == null ?  "" : s.trim()).toList());
+            t.setNormalizedHeaders(t.getHeaders().stream().map(HeaderNormalizer::normalize).toList());
+        }
+
+        // Remaining lines as rows, but mark which are skipped
+        List<List<String>> rows = new ArrayList<>();
+        for (int i = 1; i < lines.size(); i++) {
+            String[] parts = smartSplit(lines.get(i), delimiter);
+            List<String> row = Arrays.stream(parts).map(s -> s == null ? "" : s.trim()).toList();
+
+            // Skip rows for computed stats
+            if (! row.isEmpty() && isComputedStat(row.get(0))) {
+                continue; // Skip this row
+            }
+            rows.add(row);
+        }
+        t.setRows(rows);
+
+        return t;
+    }
+
+    private ParsedTable parseKvBlock(List<String> lines, int startLine, int idx) {
+        ParsedTable t = new ParsedTable();
+        t.setTableName("Metadata " + idx);
+        t.setStartLineIndex(startLine);
+        t.setHeaderRowIndex(0);
+        t.setHeaders(List.of("Klíč", "Hodnota"));
+        t.setNormalizedHeaders(List.of("key", "value"));
+
+        List<List<String>> rows = new ArrayList<>();
+        for (String line : lines) {
+            var match = Pattern.compile("^([^:=]+)[:=](.+)$").matcher(line.trim());
+            if (match.matches()) {
+                rows.add(List.of(match.group(1).trim(), match.group(2).trim()));
+            }
+        }
+        t.setRows(rows);
+
+        return t;
+    }
+
+    private ParsedTable parseTableBlock(List<String> lines, String delimiter, int startLine, int idx) {
+        List<List<String>> grid = new ArrayList<>();
+        for (String line : lines) {
+            String[] parts = smartSplit(line, delimiter);
+            List<String> row = Arrays.stream(parts).map(s -> s == null ? "" : s.trim()).collect(Collectors.toList());
+            boolean any = row.stream().anyMatch(v -> v != null && !v.isBlank());
+            if (any) grid.add(row);
+        }
+        if (grid.isEmpty()) return null;
+
+        // Find header row
+        int candidateHeader = findHeaderRow(grid);
+        if (candidateHeader == -1) candidateHeader = 0;
+
+        List<String> headerRow0 = grid.get(candidateHeader);
+        List<String> mergedHeaders = new ArrayList<>(headerRow0);
+        int dataStart = candidateHeader + 1;
+
+        // Check for unit row
+        if (dataStart < grid.size()) {
+            List<String> nextRow = grid.get(dataStart);
+            if (looksLikeUnitRow(nextRow.toArray(new String[0]))) {
+                mergedHeaders = mergeHeadersWithUnits(headerRow0, nextRow);
+                dataStart++;
+            }
+        }
+
+        // Normalize row lengths and filter stats
+        int cols = mergedHeaders.size();
+        List<List<String>> rows = new ArrayList<>();
+        for (int r = dataStart; r < grid.size(); r++) {
+            List<String> row = grid.get(r);
+
+            // Skip stats rows
+            if (! row.isEmpty() && isComputedStat(row.get(0))) {
+                continue;
+            }
+
+            // Normalize length
+            if (row.size() < cols) {
+                List<String> copy = new ArrayList<>(row);
+                while (copy.size() < cols) copy.add("");
+                row = copy;
+            } else if (row.size() > cols) {
+                row = new ArrayList<>(row.subList(0, cols));
+            }
+            rows.add(row);
+        }
+
+        ParsedTable t = new ParsedTable();
+        t.setTableName("Tabulka " + idx);
+        t.setDelimiter(delimiter);
+        t.setStartLineIndex(startLine);
+        t.setHeaderRowIndex(candidateHeader);
+        t.setHeaders(mergedHeaders);
+        t.setNormalizedHeaders(mergedHeaders.stream().map(HeaderNormalizer::normalize).toList());
+        t.setRows(rows);
+        t.setStats(false);
+
+        return t;
+    }
+
+    private int findHeaderRow(List<List<String>> grid) {
+        for (int i = 0; i < grid.size(); i++) {
+            List<String> row = grid.get(i);
+            int cols = countNonEmpty(row.toArray(new String[0]));
+            if (cols >= 2) {
+                int okNext = 0;
+                for (int k = 1; k <= 2 && (i + k) < grid.size(); k++) {
+                    int colsNext = countNonEmpty(grid.get(i + k).toArray(new String[0]));
+                    if (colsNext >= Math.max(2, cols - 1)) okNext++;
+                }
+                if (okNext >= 1) return i;
+            }
+        }
+        return -1;
+    }
+
+    private List<String> mergeHeadersWithUnits(List<String> headers, List<String> units) {
+        List<String> result = new ArrayList<>();
+        int offset = Math.max(0, headers.size() - units.size());
+
+        for (int c = 0; c < headers.size(); c++) {
+            String base = headers.get(c) == null ? "" : headers.get(c).trim();
+            int unitIdx = c - offset;
+            String unit = (unitIdx >= 0 && unitIdx < units.size()) ?  units.get(unitIdx).trim() : "";
+
+            if (! unit.isEmpty() && !base.contains(unit)) {
+                result.add(base.isBlank() ? unit : base + " (" + unit + ")");
+            } else {
+                result.add(base);
+            }
+        }
+
+        return result;
     }
 
     private String sourceText(ImportStartRequest req) {
@@ -198,7 +355,7 @@ public class UniversalParser {
     }
 
     private static String detectDelimiter(String raw, String preferred) {
-        if (preferred != null && !preferred.isBlank()) return preferred;
+        if (preferred != null && ! preferred.isBlank()) return preferred;
         if (raw == null) return ",";
         int semicol = count(raw, ';');
         int comma = count(raw, ',');
@@ -210,9 +367,12 @@ public class UniversalParser {
         return ",";
     }
 
-    private static int count(String s, char c) { int cnt=0; for (char ch : s.toCharArray()) if (ch == c) cnt++; return cnt; }
+    private static int count(String s, char c) {
+        int cnt = 0;
+        for (char ch : s.toCharArray()) if (ch == c) cnt++;
+        return cnt;
+    }
 
-    // Smart split: explicitní delimiter, jinak tab nebo 2+ mezery, fallback 1 mezera
     private static String[] smartSplit(String line, String delimiter) {
         if (line == null) return new String[0];
         if (delimiter == null) delimiter = ",";
@@ -227,7 +387,7 @@ public class UniversalParser {
 
     private static int countNonEmpty(String[] arr) {
         int n = 0;
-        for (String s : arr) if (s != null && !s.trim().isEmpty()) n++;
+        for (String s : arr) if (s != null && ! s.trim().isEmpty()) n++;
         return n;
     }
 
@@ -246,15 +406,19 @@ public class UniversalParser {
                 if (low.contains(ind)) { matched = true; break; }
             }
             if (matched) { unitCount++; continue; }
-            if (low.length() <= 6 && low.matches("^[a-zµμ°/%\\-\\\\/]+$")) unitCount++; // mV, °C, kDa, …
+            if (low.length() <= 6 && low.matches("^[a-zµμ°/%\\-\\\\/]+$")) unitCount++;
             else if (low.contains("%") || low.contains("°") || low.contains("/")) unitCount++;
         }
         return nonEmpty > 0 && unitCount >= Math.max(1, Math.round(nonEmpty * 0.5f));
     }
 
-    private static boolean isStatsRow(List<String> row) {
-        if (row == null || row.isEmpty()) return false;
-        String first = row.get(0);
-        return first != null && STATS_ROW.matcher(first.trim()).find();
+    public String detectDevice(String text) {
+        if (text == null) return null;
+        for (Map.Entry<Pattern, String> entry : DEVICE_PATTERNS.entrySet()) {
+            if (entry.getKey().matcher(text).find()) {
+                return entry.getValue();
+            }
+        }
+        return null;
     }
 }
