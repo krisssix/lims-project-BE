@@ -1,5 +1,6 @@
 package cz.mendelu.cenagrivet.domain.measurement;
 
+import cz.mendelu.cenagrivet.domain.measurement.series.MeasurementSeriesResponse;
 import cz.mendelu.cenagrivet.domain.measurement.value.MeasuredValueResponse;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -11,34 +12,42 @@ import java.util.stream.Collectors;
 @Data
 @AllArgsConstructor
 public class MeasurementResponse {
-    private Long id;
-    private Double value;
-    private String type;
-    private String unit;
-    private Long timestamp;
-    private Long boardCardId;
-    private String note;
-    private String measuredByUsername;
-    private List<MeasuredValueResponse> values;
+        private Long id;
+        private Double value;
+        private String type;
+        private String unit;
+        private Long timestamp; // epoch ms - datum měření
+        private Long createdAt; // epoch ms - datum vložení (může být null pro staré záznamy)
+        private Long boardCardId;
+        private String note;
+        private String measuredByUsername;
+        private List<MeasuredValueResponse> values;
+        private List<MeasurementSeriesResponse> series;
 
-    private Map<Integer, Long> blockCounts;
+        private Map<Integer, Long> blockCounts;
 
-    public MeasurementResponse(Measurement m) {
-        this.id = m.getId();
-        this.value = m.getValue();
-        this.type = m.getType();
-        this.unit = m.getUnit();
-        this.timestamp = m.getTimestamp() != null ? m.getTimestamp().toEpochMilli() : null;
-        this.boardCardId = (m.getBoardCard() != null ? m.getBoardCard().getId() : null);
-        this.note = m.getNote();
-        this.measuredByUsername = m.getMeasuredByUsername();
-        this.values = m.getValues() == null
-                ? List.of()
-                : m.getValues().stream().map(MeasuredValueResponse::new).collect(Collectors.toList());
-        this.blockCounts = m.getValues() == null
-                ? Map.of()
-                : m.getValues().stream()
-                .collect(Collectors.groupingBy(v -> v.getBlockIndex() == null ? 1 : v.getBlockIndex(),
-                        Collectors.counting()));
-    }
+        public MeasurementResponse(Measurement m) {
+                this.id = m.getId();
+                this.value = m.getValue();
+                this.type = m.getType();
+                this.unit = m.getUnit();
+                this.timestamp = m.getTimestamp() != null ? m.getTimestamp().toEpochMilli() : null;
+                this.createdAt = m.getCreatedAt() != null ? m.getCreatedAt().toEpochMilli() : null;
+                this.boardCardId = (m.getBoardCard() != null ? m.getBoardCard().getId() : null);
+                this.note = m.getNote();
+                this.measuredByUsername = m.getMeasuredByUsername();
+                this.values = m.getValues() == null
+                                ? List.of()
+                                : m.getValues().stream().map(MeasuredValueResponse::new).collect(Collectors.toList());
+                this.series = m.getSeries() == null
+                                ? List.of()
+                                : m.getSeries().stream().map(MeasurementSeriesResponse::new)
+                                                .collect(Collectors.toList());
+                this.blockCounts = m.getValues() == null
+                                ? Map.of()
+                                : m.getValues().stream()
+                                                .collect(Collectors.groupingBy(
+                                                                v -> v.getBlockIndex() == null ? 1 : v.getBlockIndex(),
+                                                                Collectors.counting()));
+        }
 }

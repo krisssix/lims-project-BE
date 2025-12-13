@@ -1,6 +1,7 @@
 package cz.mendelu.cenagrivet.domain.measurement;
 
 import cz.mendelu.cenagrivet.domain.board.boardCard.models.BoardCard;
+import cz.mendelu.cenagrivet.domain.measurement.series.MeasurementSeries;
 import cz.mendelu.cenagrivet.domain.measurement.template.MeasurementTemplate;
 import cz.mendelu.cenagrivet.domain.measurement.value.MeasurementValue;
 import cz.mendelu.cenagrivet.domain.project.Project;
@@ -20,7 +21,8 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Measurement {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private Double value;
@@ -29,7 +31,18 @@ public class Measurement {
 
     @NotNull
     @Convert(converter = InstantToLongMillisConverter.class)
-    private Instant timestamp; // uložené v DB jako BIGINT (epoch ms)
+    private Instant timestamp; // DATUM MĚŘENÍ - z importu nebo manuálně
+
+    @Convert(converter = InstantToLongMillisConverter.class)
+    @Column(name = "created_at")
+    private Instant createdAt; // DATUM VLOŽENÍ - automaticky při insertu
+
+    @PrePersist
+    protected void onCreate() {
+        if (this.createdAt == null) {
+            this.createdAt = Instant.now();
+        }
+    }
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "project_id", nullable = false)
@@ -55,4 +68,7 @@ public class Measurement {
     @OneToMany(mappedBy = "measurement", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("blockIndex ASC, recordIndex ASC, orderIndex ASC")
     private List<MeasurementValue> values = new ArrayList<>();
+
+    @OneToMany(mappedBy = "measurement", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<MeasurementSeries> series = new ArrayList<>();
 }

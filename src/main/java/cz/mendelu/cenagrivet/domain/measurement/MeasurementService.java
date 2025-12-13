@@ -1,7 +1,10 @@
 package cz.mendelu.cenagrivet.domain.measurement;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import cz.mendelu.cenagrivet.domain.board.boardCard.BoardCardRepository;
 import cz.mendelu.cenagrivet.domain.board.boardCard.models.BoardCard;
+import cz.mendelu.cenagrivet.domain.measurement.series.MeasurementSeries;
+import cz.mendelu.cenagrivet.domain.measurement.series.MeasurementSeriesRequest;
 import cz.mendelu.cenagrivet.domain.measurement.value.MeasuredValueRequest;
 import cz.mendelu.cenagrivet.domain.measurement.value.MeasurementValue;
 import cz.mendelu.cenagrivet.domain.project.Project;
@@ -21,15 +24,18 @@ public class MeasurementService {
     private final MeasurementRepository measurementRepository;
     private final BoardCardRepository boardCardRepository;
     private final ProjectService projectService;
+    private final ObjectMapper objectMapper;
 
     public MeasurementService(
             MeasurementRepository measurementRepository,
             BoardCardRepository boardCardRepository,
-            ProjectService projectService
+            ProjectService projectService,
+            ObjectMapper objectMapper
     ) {
         this.measurementRepository = measurementRepository;
         this.boardCardRepository = boardCardRepository;
         this.projectService = projectService;
+        this.objectMapper = objectMapper;
     }
 
     public Measurement save(Long projectId, Measurement m) {
@@ -137,6 +143,29 @@ public class MeasurementService {
                     .findFirst()
                     .orElse(null);
             if (firstNumeric != null) m.setValue(firstNumeric);
+        }
+
+        // Handle series data
+        if (req.getSeries() != null) {
+            m.getSeries().clear();
+            for (MeasurementSeriesRequest sr : req.getSeries()) {
+                MeasurementSeries s = new MeasurementSeries();
+                s.setSeriesType(sr.getSeriesType());
+                s.setSeriesName(sr.getSeriesName());
+                s.setLinkedRecordIndex(sr.getLinkedRecordIndex());
+                s.setLinkedRecordDescription(sr.getLinkedRecordDescription());
+                s.setXUnit(sr.getXUnit());
+                s.setYUnit(sr.getYUnit());
+                try {
+                    s.setXValuesJson(objectMapper.writeValueAsString(sr.getXValues()));
+                    s.setYValuesJson(objectMapper.writeValueAsString(sr.getYValues()));
+                } catch (Exception e) {
+                    s.setXValuesJson("[]");
+                    s.setYValuesJson("[]");
+                }
+                s.setMeasurement(m);
+                m.getSeries().add(s);
+            }
         }
 
         return measurementRepository.save(m);

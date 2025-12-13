@@ -1,5 +1,6 @@
 package cz.mendelu.cenagrivet.domain.measurement;
 
+import cz.mendelu.cenagrivet.domain.measurement.series.MeasurementSeriesRequest;
 import cz.mendelu.cenagrivet.domain.measurement.value.MeasuredValueRequest;
 import lombok.Data;
 
@@ -18,4 +19,5 @@ public class MeasurementUpdateRequest {
 
     private String measuredByUsername;
     private List<MeasuredValueRequest> values;
+    private List<MeasurementSeriesRequest> series;
 }
