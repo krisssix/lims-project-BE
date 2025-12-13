@@ -49,4 +49,8 @@ public class Reservation {
 
     // volitelná poznámka (UI může rozšířit později)
     private String note;
+
+    // UUID linking all events in a recurring series (null for single events)
+    @Column(name = "series_id", length = 36)
+    private String seriesId;
 }

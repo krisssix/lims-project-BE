@@ -25,4 +25,14 @@ public class ReservationRequest {
     private String username;
 
     private String note;
+
+    // Optional: recurrence configuration for creating repeated events
+    private RecurrenceRequest recurrence;
+
+    // If true, create reservation even if there's a conflict
+    private boolean force = false;
+
+    public boolean isForce() {
+        return force;
+    }
 }

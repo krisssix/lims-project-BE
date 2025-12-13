@@ -12,9 +12,10 @@ public class ReservationResponse {
     private String deviceCode;
     private Long startTime;
     private Long endTime;
-    private String username;  // owner
+    private String username; // owner
     private Long projectId;
     private String note;
+    private String seriesId; // null if single event, UUID if part of a series
 
     public ReservationResponse(Reservation r) {
         this.id = r.getId();
@@ -25,5 +26,6 @@ public class ReservationResponse {
         this.username = r.getOwner() != null ? r.getOwner().getUsername() : null;
         this.projectId = r.getProject().getId();
         this.note = r.getNote();
+        this.seriesId = r.getSeriesId();
     }
 }
