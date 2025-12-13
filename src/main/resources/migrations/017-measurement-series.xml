@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Tabulka pro sériová data (X Intensity, Size Distribution, Volume Distribution) -->
+    <changeSet id="createMeasurementSeriesTable" author="Kiki">
+        <createTable tableName="measurement_series">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <column name="measurement_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="linked_record_index" type="int"/>
+
+            <column name="linked_record_description" type="varchar(255)"/>
+
+            <column name="series_type" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="series_name" type="varchar(100)"/>
+
+            <column name="x_values" type="text">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="y_values" type="text">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="x_unit" type="varchar(20)"/>
+
+            <column name="y_unit" type="varchar(20)"/>
+        </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="measurement_series"
+                baseColumnNames="measurement_id"
+                referencedTableName="measurement"
+                referencedColumnNames="id"
+                constraintName="fk_measurement_series__measurement"
+                onDelete="CASCADE"/>
+
+        <createIndex tableName="measurement_series" indexName="idx_measurement_series_measurement">
+            <column name="measurement_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

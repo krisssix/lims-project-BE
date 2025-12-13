@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="019-add-created-at-to-measurement" author="developer">
+        <addColumn tableName="measurement">
+            <column name="created_at" type="BIGINT">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+        
+        <!-- Pro existující záznamy: zkopíruj timestamp do created_at -->
+        <update tableName="measurement">
+            <column name="created_at" valueComputed="timestamp"/>
+            <where>created_at IS NULL</where>
+        </update>
+    </changeSet>
+</databaseChangeLog>

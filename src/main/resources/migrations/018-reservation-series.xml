@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="addSeriesIdToReservation" author="Antigravity">
+        <addColumn tableName="reservation">
+            <column name="series_id" type="varchar(36)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+        <createIndex indexName="idx_reservation_series_id" tableName="reservation">
+            <column name="series_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>
