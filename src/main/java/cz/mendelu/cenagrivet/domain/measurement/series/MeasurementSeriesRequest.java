@@ -1,4 +1,5 @@
 package cz.mendelu.cenagrivet.domain.measurement.series;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -12,6 +13,7 @@ import java.util.List;
 public class MeasurementSeriesRequest {
     private String seriesType;
     private String seriesName;
+    private String seriesScope; // "record" or "summary"
     private Integer linkedRecordIndex;
     private String linkedRecordDescription;
 

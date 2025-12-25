@@ -13,6 +13,7 @@ public class MeasurementSeriesResponse {
     private Long id;
     private String seriesType;
     private String seriesName;
+    private String seriesScope;
     private Integer linkedRecordIndex;
     private String linkedRecordDescription;
     private List<Double> xValues;
@@ -26,6 +27,7 @@ public class MeasurementSeriesResponse {
         this.id = s.getId();
         this.seriesType = s.getSeriesType();
         this.seriesName = s.getSeriesName();
+        this.seriesScope = s.getSeriesScope();
         this.linkedRecordIndex = s.getLinkedRecordIndex();
         this.linkedRecordDescription = s.getLinkedRecordDescription();
         this.xUnit = s.getXUnit();
@@ -41,11 +43,13 @@ public class MeasurementSeriesResponse {
         // Parse JSON strings to lists
         try {
             this.xValues = mapper.readValue(s.getXValuesJson(),
-                    new TypeReference<List<Double>>() {});
+                    new TypeReference<List<Double>>() {
+                    });
             this.yValues = mapper.readValue(s.getYValuesJson(),
-                    new TypeReference<List<Double>>() {});
+                    new TypeReference<List<Double>>() {
+                    });
         } catch (Exception e) {
-            System.out.println("PARSE ERROR: " + e.getMessage());  // Přidej i toto
+            System.out.println("PARSE ERROR: " + e.getMessage()); // Přidej i toto
             this.xValues = List.of();
             this.yValues = List.of();
         }

@@ -155,6 +155,14 @@ public class ReservationService {
         reservationRepository.deleteById(id);
     }
 
+    @Transactional
+    public void deleteAll(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return;
+        }
+        reservationRepository.deleteAllById(ids);
+    }
+
     /**
      * Deletes all reservations in a series.
      */

@@ -104,4 +104,13 @@ public class ReservationController {
     public void deleteSeries(@PathVariable String seriesId) {
         reservationService.deleteSeries(seriesId);
     }
+
+    /**
+     * Bulk delete multiple reservations by IDs.
+     */
+    @PostMapping("/bulk-delete")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteBulk(@RequestBody List<Long> ids) {
+        reservationService.deleteAll(ids);
+    }
 }
