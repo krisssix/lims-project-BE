@@ -1,6 +1,5 @@
 package cz.mendelu.cenagrivet.config;
 
-
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -19,11 +18,11 @@ public class SecurityConfig {
                 .cors().and()
                 .authorizeHttpRequests(auth -> {
                     auth.requestMatchers("/").permitAll();
+                    auth.requestMatchers(org.springframework.http.HttpMethod.GET, "/files/**").permitAll();
                     auth.anyRequest().authenticated();
                 })
                 .oauth2ResourceServer(
-                        oauth2 -> oauth2.jwt()
-                )
+                        oauth2 -> oauth2.jwt())
                 .build();
     }
 
