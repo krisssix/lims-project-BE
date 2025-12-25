@@ -1,15 +1,15 @@
-package cz. mendelu.cenagrivet.domain. measurement.template;
+package cz.mendelu.cenagrivet.domain.measurement.template;
 
 import cz.mendelu.cenagrivet.domain.project.Project;
-import cz.mendelu.cenagrivet.domain.project. ProjectService;
+import cz.mendelu.cenagrivet.domain.project.ProjectService;
 import cz.mendelu.cenagrivet.domain.reservation.device.Device;
-import cz.mendelu.cenagrivet.domain.reservation.device. DeviceRepository;
-import cz.mendelu.cenagrivet.utils.exceptions. NotFoundException;
+import cz.mendelu.cenagrivet.domain.reservation.device.DeviceRepository;
+import cz.mendelu.cenagrivet.utils.exceptions.NotFoundException;
 import org.springframework.stereotype.Service;
-import org.springframework. transaction.annotation. Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util. ArrayList;
-import java.util. Comparator;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -20,15 +20,15 @@ public class MeasurementTemplateService {
     private final DeviceRepository deviceRepository;
 
     public MeasurementTemplateService(MeasurementTemplateRepository templateRepository,
-                                      ProjectService projectService,
-                                      DeviceRepository deviceRepository) {
-        this. templateRepository = templateRepository;
-        this. projectService = projectService;
-        this. deviceRepository = deviceRepository;
+            ProjectService projectService,
+            DeviceRepository deviceRepository) {
+        this.templateRepository = templateRepository;
+        this.projectService = projectService;
+        this.deviceRepository = deviceRepository;
     }
 
     public List<MeasurementTemplate> listByProject(Long projectId) {
-        return templateRepository. findByProject_IdOrderByNameAsc(projectId);
+        return templateRepository.findByProject_IdOrderByNameAsc(projectId);
     }
 
     public MeasurementTemplate getOne(Long id) {
@@ -38,10 +38,10 @@ public class MeasurementTemplateService {
 
     @Transactional
     public MeasurementTemplate create(Long projectId, MeasurementTemplateRequest req) {
-        Project project = projectService. getProjectById(projectId)
+        Project project = projectService.getProjectById(projectId)
                 .orElseThrow(NotFoundException::new);
 
-        Device device = deviceRepository. findByCode(req.getDeviceCode(). trim(). toUpperCase())
+        Device device = deviceRepository.findByCode(req.getDeviceCode().trim().toUpperCase())
                 .orElseThrow(() -> new NotFoundException("Device not found"));
 
         if (req.getBlocks() == null || req.getBlocks().isEmpty()) {
@@ -49,7 +49,7 @@ public class MeasurementTemplateService {
         }
 
         MeasurementTemplate t = new MeasurementTemplate();
-        t.setName(req.getName(). trim());
+        t.setName(req.getName().trim());
         t.setProject(project);
         t.setDevice(device);
         t.setFields(new ArrayList<>());
@@ -63,25 +63,25 @@ public class MeasurementTemplateService {
     @Transactional
     public MeasurementTemplate update(Long id, MeasurementTemplateRequest req) {
         MeasurementTemplate t = templateRepository.findById(id)
-                . orElseThrow(() -> new NotFoundException("Template not found"));
+                .orElseThrow(() -> new NotFoundException("Template not found"));
 
-        if (req.getName() != null && !req.getName(). isBlank()) {
-            t.setName(req.getName(). trim());
+        if (req.getName() != null && !req.getName().isBlank()) {
+            t.setName(req.getName().trim());
         }
 
-        if (req. getDeviceCode() != null && !req.getDeviceCode().isBlank()) {
-            Device device = deviceRepository. findByCode(req.getDeviceCode().trim().toUpperCase())
+        if (req.getDeviceCode() != null && !req.getDeviceCode().isBlank()) {
+            Device device = deviceRepository.findByCode(req.getDeviceCode().trim().toUpperCase())
                     .orElseThrow(() -> new NotFoundException("Device not found"));
             t.setDevice(device);
         }
 
         if (req.getBlocks() != null && !req.getBlocks().isEmpty()) {
-            t. getBlocks().clear();
-            t. getFields().clear();
+            t.getBlocks().clear();
+            t.getFields().clear();
             buildBlocksAndFields(t, req.getBlocks());
         }
 
-        return templateRepository. save(t);
+        return templateRepository.save(t);
     }
 
     @Transactional
@@ -91,24 +91,32 @@ public class MeasurementTemplateService {
         templateRepository.delete(t);
     }
 
+    @Transactional
+    public void deleteAll(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return;
+        }
+        templateRepository.deleteAllById(ids);
+    }
+
     private void buildBlocksAndFields(MeasurementTemplate template, List<TemplateBlockRequest> blockRequests) {
         List<TemplateBlockRequest> sortedBlocks = new ArrayList<>(blockRequests);
-        sortedBlocks.sort(Comparator. comparing(TemplateBlockRequest::getBlockIndex));
+        sortedBlocks.sort(Comparator.comparing(TemplateBlockRequest::getBlockIndex));
 
         int globalFieldOrder = 1;
 
         for (TemplateBlockRequest br : sortedBlocks) {
             // 1. Vytvořit blok
             MeasurementTemplateBlock block = new MeasurementTemplateBlock();
-            block. setBlockIndex(br.getBlockIndex());
-            block.setTitle(br.getTitle() != null ? br. getTitle().trim() : "Blok " + br.getBlockIndex());
+            block.setBlockIndex(br.getBlockIndex());
+            block.setTitle(br.getTitle() != null ? br.getTitle().trim() : "Blok " + br.getBlockIndex());
             block.setTemplate(template);
             block.setFields(new ArrayList<>());
 
-            // 2.  PŘIDAT BLOK DO ŠABLONY
-            template.getBlocks(). add(block);
+            // 2. PŘIDAT BLOK DO ŠABLONY
+            template.getBlocks().add(block);
 
-            if (br.getFields() == null || br.getFields(). isEmpty()) {
+            if (br.getFields() == null || br.getFields().isEmpty()) {
                 throw new IllegalArgumentException("Blok " + br.getBlockIndex() + " nemá žádná pole.");
             }
 
@@ -118,11 +126,11 @@ public class MeasurementTemplateService {
             for (TemplateFieldRequest fr : sortedFields) {
                 MeasurementTemplateField field = new MeasurementTemplateField();
                 field.setOrderIndex(globalFieldOrder++);
-                field. setType(fr.getType());
-                field. setRequired(fr. getRequired());
+                field.setType(fr.getType());
+                field.setRequired(fr.getRequired());
                 field.setName(fr.getName());
                 field.setTemplate(template);
-                field.setBlock(block);  // VAZBA NA BLOK
+                field.setBlock(block); // VAZBA NA BLOK
 
                 template.getFields().add(field);
                 block.getFields().add(field);

@@ -1,6 +1,8 @@
 package cz.mendelu.cenagrivet.domain.measurement;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import cz.mendelu.cenagrivet.domain.file.FileObject;
+import cz.mendelu.cenagrivet.domain.file.FileObjectRepository;
 import cz.mendelu.cenagrivet.domain.measurement.series.MeasurementSeries;
 import cz.mendelu.cenagrivet.domain.measurement.series.MeasurementSeriesRequest;
 import cz.mendelu.cenagrivet.domain.measurement.value.MeasuredValueRequest;
@@ -27,10 +29,13 @@ public class MeasurementController {
 
     private final MeasurementService service;
     private final ObjectMapper objectMapper;
+    private final FileObjectRepository fileObjectRepository;
 
-    public MeasurementController(MeasurementService service, ObjectMapper objectMapper) {
+    public MeasurementController(MeasurementService service, ObjectMapper objectMapper,
+            FileObjectRepository fileObjectRepository) {
         this.service = service;
         this.objectMapper = objectMapper;
+        this.fileObjectRepository = fileObjectRepository;
     }
 
     @PostMapping("/project/{projectId}")
@@ -81,6 +86,8 @@ public class MeasurementController {
             m.setTemplate(mt);
         }
         m.setGroupId(req.getGroupId());
+        // Set status - default to PUBLISHED if not specified
+        m.setStatus(req.getStatus() != null ? req.getStatus() : "PUBLISHED");
 
         if (req.getValues() != null && !req.getValues().isEmpty()) {
             List<MeasurementValue> values = new ArrayList<>();
@@ -96,6 +103,12 @@ public class MeasurementController {
                 mv.setBoolValue(v.getBoolValue());
                 mv.setDateValue(v.getDateValue());
                 mv.setFileUrl(v.getFileUrl());
+                // Handle file reference
+                if (v.getFileId() != null) {
+                    FileObject file = fileObjectRepository.findById(v.getFileId())
+                            .orElseThrow(() -> new NotFoundException("File not found: " + v.getFileId()));
+                    mv.setFile(file);
+                }
                 mv.setMeasurement(m);
                 values.add(mv);
             }
@@ -186,5 +199,11 @@ public class MeasurementController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
         service.delete(id);
+    }
+
+    @PostMapping("/bulk-delete")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteBulk(@RequestBody List<Long> ids) {
+        service.deleteAll(ids);
     }
 }

@@ -13,10 +13,14 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class MeasurementRequest {
-    @NotNull private Double value;
-    @NotNull private String type;
-    @NotNull private String unit;
-    @NotNull private Long timestamp;
+    @NotNull
+    private Double value;
+    @NotNull
+    private String type;
+    @NotNull
+    private String unit;
+    @NotNull
+    private Long timestamp;
 
     private Long boardCardId;
 
@@ -28,4 +32,6 @@ public class MeasurementRequest {
 
     private List<MeasuredValueRequest> values;
     private List<MeasurementSeriesRequest> series;
+
+    private String status; // "DRAFT" or "PUBLISHED" (default: PUBLISHED)
 }

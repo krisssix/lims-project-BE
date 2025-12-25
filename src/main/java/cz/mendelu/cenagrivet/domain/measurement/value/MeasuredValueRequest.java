@@ -1,4 +1,4 @@
-package cz.mendelu.cenagrivet.domain.measurement. value;
+package cz.mendelu.cenagrivet.domain.measurement.value;
 
 import lombok.Data;
 
@@ -14,5 +14,9 @@ public class MeasuredValueRequest {
     private String textValue;
     private Boolean boolValue;
     private Long dateValue;
-    private String fileUrl;
+
+    @Deprecated
+    private String fileUrl; // Deprecated - use fileId instead
+
+    private Long fileId; // New: reference to file_object
 }

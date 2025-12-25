@@ -18,6 +18,7 @@ public class MeasurementResponse {
         private String unit;
         private Long timestamp; // epoch ms - datum měření
         private Long createdAt; // epoch ms - datum vložení (může být null pro staré záznamy)
+        private Long updatedAt; // epoch ms - datum změny (null pokud nebylo upraveno)
         private Long boardCardId;
         private String note;
         private String measuredByUsername;
@@ -25,6 +26,9 @@ public class MeasurementResponse {
         private List<MeasurementSeriesResponse> series;
 
         private Map<Integer, Long> blockCounts;
+        private String status; // "DRAFT" or "PUBLISHED"
+        private Long zenodoRecordId; // Zenodo record ID for versioning
+        private String zenodoDoi; // DOI from Zenodo
 
         public MeasurementResponse(Measurement m) {
                 this.id = m.getId();
@@ -33,6 +37,7 @@ public class MeasurementResponse {
                 this.unit = m.getUnit();
                 this.timestamp = m.getTimestamp() != null ? m.getTimestamp().toEpochMilli() : null;
                 this.createdAt = m.getCreatedAt() != null ? m.getCreatedAt().toEpochMilli() : null;
+                this.updatedAt = m.getUpdatedAt() != null ? m.getUpdatedAt().toEpochMilli() : null;
                 this.boardCardId = (m.getBoardCard() != null ? m.getBoardCard().getId() : null);
                 this.note = m.getNote();
                 this.measuredByUsername = m.getMeasuredByUsername();
@@ -49,5 +54,8 @@ public class MeasurementResponse {
                                                 .collect(Collectors.groupingBy(
                                                                 v -> v.getBlockIndex() == null ? 1 : v.getBlockIndex(),
                                                                 Collectors.counting()));
+                this.status = m.getStatus() != null ? m.getStatus() : "PUBLISHED";
+                this.zenodoRecordId = m.getZenodoRecordId();
+                this.zenodoDoi = m.getZenodoDoi();
         }
 }

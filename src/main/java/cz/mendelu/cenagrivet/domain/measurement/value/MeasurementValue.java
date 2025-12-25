@@ -1,11 +1,12 @@
-package cz.mendelu.cenagrivet.domain.measurement. value;
+package cz.mendelu.cenagrivet.domain.measurement.value;
 
-import cz.mendelu. cenagrivet. domain.measurement. Measurement;
+import cz.mendelu.cenagrivet.domain.file.FileObject;
+import cz.mendelu.cenagrivet.domain.measurement.Measurement;
 import jakarta.persistence.*;
-import jakarta.validation.constraints. NotNull;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok. NoArgsConstructor;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Data
@@ -15,7 +16,7 @@ import lombok. NoArgsConstructor;
 public class MeasurementValue {
 
     @Id
-    @GeneratedValue(strategy = GenerationType. IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @NotNull
@@ -51,9 +52,14 @@ public class MeasurementValue {
     private Long dateValue;
 
     @Column(name = "file_url", length = 1024)
-    private String fileUrl;
+    @Deprecated
+    private String fileUrl; // Deprecated - use file relation instead
 
-    @ManyToOne(fetch = FetchType. LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "file_id")
+    private FileObject file;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "measurement_id", nullable = false)
     private Measurement measurement;
 }

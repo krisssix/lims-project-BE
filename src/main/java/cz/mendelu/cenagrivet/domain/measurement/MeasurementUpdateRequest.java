@@ -20,4 +20,9 @@ public class MeasurementUpdateRequest {
     private String measuredByUsername;
     private List<MeasuredValueRequest> values;
     private List<MeasurementSeriesRequest> series;
+
+    private String status; // "DRAFT" or "PUBLISHED"
+
+    private Long zenodoRecordId; // Zenodo record ID for versioning
+    private String zenodoDoi; // DOI from Zenodo
 }

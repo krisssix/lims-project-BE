@@ -29,15 +29,15 @@ public class MeasurementTemplateController {
         return new ArrayResponse<>(items, items.size());
     }
 
-    //@PostMapping("/project/{projectId}")
-    //@ResponseStatus(HttpStatus.CREATED)
-    //public ObjectResponse<MeasurementTemplateResponse> create(
-    //        @PathVariable Long projectId,
-    //        @Valid @RequestBody MeasurementTemplateRequest req
-    //) {
-    //    MeasurementTemplate saved = service.create(projectId, req);
-    //    return ObjectResponse.of(saved, MeasurementTemplateResponse::new);
-    //}
+    // @PostMapping("/project/{projectId}")
+    // @ResponseStatus(HttpStatus.CREATED)
+    // public ObjectResponse<MeasurementTemplateResponse> create(
+    // @PathVariable Long projectId,
+    // @Valid @RequestBody MeasurementTemplateRequest req
+    // ) {
+    // MeasurementTemplate saved = service.create(projectId, req);
+    // return ObjectResponse.of(saved, MeasurementTemplateResponse::new);
+    // }
 
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
@@ -49,7 +49,7 @@ public class MeasurementTemplateController {
     @PatchMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public ObjectResponse<MeasurementTemplateResponse> update(@PathVariable Long id,
-                                                              @Valid @RequestBody MeasurementTemplateRequest req) {
+            @Valid @RequestBody MeasurementTemplateRequest req) {
         MeasurementTemplate saved = service.update(id, req);
         return ObjectResponse.of(saved, MeasurementTemplateResponse::new);
     }
@@ -60,12 +60,17 @@ public class MeasurementTemplateController {
         service.delete(id);
     }
 
+    @PostMapping("/bulk-delete")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteBulk(@RequestBody List<Long> ids) {
+        service.deleteAll(ids);
+    }
+
     @PostMapping("/project/{projectId}")
     @ResponseStatus(HttpStatus.CREATED)
     public ObjectResponse<MeasurementTemplateResponse> create(
             @PathVariable Long projectId,
-            @Valid @RequestBody MeasurementTemplateRequest req
-    ) {
+            @Valid @RequestBody MeasurementTemplateRequest req) {
         System.out.println("### HIT MeasurementTemplateController.create(" + projectId + ") ###");
         MeasurementTemplate saved = service.create(projectId, req);
         return ObjectResponse.of(saved, MeasurementTemplateResponse::new);

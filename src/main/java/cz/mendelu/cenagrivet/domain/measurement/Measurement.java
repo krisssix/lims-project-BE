@@ -37,11 +37,20 @@ public class Measurement {
     @Column(name = "created_at")
     private Instant createdAt; // DATUM VLOŽENÍ - automaticky při insertu
 
+    @Convert(converter = InstantToLongMillisConverter.class)
+    @Column(name = "updated_at")
+    private Instant updatedAt; // DATUM ZMĚNY - automaticky při update
+
     @PrePersist
     protected void onCreate() {
         if (this.createdAt == null) {
             this.createdAt = Instant.now();
         }
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = Instant.now();
     }
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -59,11 +68,20 @@ public class Measurement {
     @Column(name = "group_id", length = 128)
     private String groupId;
 
-    @Column(name = "note", length = 2048)
-    private String note;
+    @Column(name = "note", columnDefinition = "LONGTEXT")
+    private String note; // Markdown notebook content
 
     @Column(name = "measured_by_username", length = 255)
     private String measuredByUsername;
+
+    @Column(name = "status", length = 20)
+    private String status = "PUBLISHED"; // DRAFT or PUBLISHED
+
+    @Column(name = "zenodo_record_id")
+    private Long zenodoRecordId; // Zenodo record ID for versioning
+
+    @Column(name = "zenodo_doi", length = 100)
+    private String zenodoDoi; // DOI from Zenodo after publishing
 
     @OneToMany(mappedBy = "measurement", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("blockIndex ASC, recordIndex ASC, orderIndex ASC")
