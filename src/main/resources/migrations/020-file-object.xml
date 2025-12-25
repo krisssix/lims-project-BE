@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="020-file-object-1" author="dev">
+        <comment>Create file_object table for storing file metadata</comment>
+        <createTable tableName="file_object">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="storage_key" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="original_name" type="VARCHAR(255)"/>
+            <column name="content_type" type="VARCHAR(100)"/>
+            <column name="size_bytes" type="BIGINT"/>
+            <column name="sha256" type="VARCHAR(64)"/>
+            <column name="created_at" type="BIGINT"/>
+            <column name="uploaded_by_username" type="VARCHAR(255)"/>
+            <column name="project_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="file_object"
+                baseColumnNames="project_id"
+                referencedTableName="project"
+                referencedColumnNames="id"
+                constraintName="fk_file_object_project"
+                onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="020-file-object-2" author="dev">
+        <comment>Add file_id column to measurement_value</comment>
+        <addColumn tableName="measurement_value">
+            <column name="file_id" type="BIGINT"/>
+        </addColumn>
+
+        <addForeignKeyConstraint
+                baseTableName="measurement_value"
+                baseColumnNames="file_id"
+                referencedTableName="file_object"
+                referencedColumnNames="id"
+                constraintName="fk_measurement_value_file"
+                onDelete="SET NULL"/>
+    </changeSet>
+
+</databaseChangeLog>

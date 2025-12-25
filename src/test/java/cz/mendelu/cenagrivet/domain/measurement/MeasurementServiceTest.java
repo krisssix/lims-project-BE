@@ -39,13 +39,15 @@ class MeasurementServiceTest {
     private BoardCardRepository boardCardRepository;
     @Mock
     private ProjectService projectService;
+    @Mock
+    private cz.mendelu.cenagrivet.domain.file.FileObjectRepository fileObjectRepository;
 
     private MeasurementService service;
 
     @BeforeEach
     void setUp() {
         service = new MeasurementService(measurementRepository, boardCardRepository, projectService,
-                new ObjectMapper());
+                new ObjectMapper(), fileObjectRepository);
     }
 
     private Project createProject(Long id) {

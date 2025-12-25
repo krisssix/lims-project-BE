@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    
+    <changeSet id="022-extend-measurement-note-to-longtext" author="developer">
+        <comment>Extend note column to LONGTEXT for markdown notebook support</comment>
+        <modifyDataType tableName="measurement" columnName="note" newDataType="LONGTEXT"/>
+    </changeSet>
+
+</databaseChangeLog>
