@@ -24,6 +24,11 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+
+import org.springframework.scheduling.annotation.Async;
 
 /**
  * REST Controller pro příjem dat z laboratorních přístrojů s API.
@@ -153,6 +158,134 @@ public class DeviceIntegrationController {
         return ObjectResponse.of(saved, MeasurementResponse::new);
     }
 
+    // ============ ASYNC PROCESSING ============
+
+    /**
+     * In-memory storage pro sledování stavu asynchronních úloh.
+     * V produkci by mělo být nahrazeno Redis/DB.
+     */
+    private static final Map<String, AsyncJobStatus> asyncJobs = new ConcurrentHashMap<>();
+
+    /**
+     * Asynchronní příjem měření z přístroje.
+     * 
+     * <p>
+     * Tento endpoint okamžitě vrátí ID úlohy a zpracování probíhá na pozadí.
+     * Vhodné pro high-throughput scénáře (real-time příjem dat každou sekundu).
+     * </p>
+     * 
+     * <p>
+     * Pro sledování stavu úlohy použijte endpoint GET /ingest-async/{jobId}/status.
+     * </p>
+     *
+     * @param apiKey  API klíč přístroje
+     * @param request Data měření
+     * @return ID úlohy pro sledování stavu
+     */
+    @PostMapping("/ingest-async")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public Map<String, Object> ingestMeasurementAsync(
+            @RequestHeader("X-Device-Api-Key") String apiKey,
+            @Valid @RequestBody DeviceIngestRequest request) {
+
+        log.info("Received ASYNC device integration request for device: {}", request.getDeviceCode());
+
+        // Rychlá validace API klíče (synchronně)
+        DeviceApiKey validatedKey = apiKeyService.validateApiKey(apiKey)
+                .orElseThrow(() -> new DeviceIntegrationException("Invalid or expired API key"));
+
+        if (!validatedKey.getDeviceCode().equals(request.getDeviceCode())) {
+            throw new DeviceIntegrationException("API key does not match device code");
+        }
+
+        // Generování job ID
+        String jobId = UUID.randomUUID().toString();
+
+        // Inicializace stavu úlohy
+        asyncJobs.put(jobId, new AsyncJobStatus("PENDING", null, null));
+
+        // Spuštění asynchronního zpracování
+        processIngestAsync(jobId, request);
+
+        return Map.of(
+                "jobId", jobId,
+                "status", "PENDING",
+                "message", "Measurement queued for processing",
+                "statusUrl", "/api/v1/device-integration/ingest-async/" + jobId + "/status");
+    }
+
+    /**
+     * Dotaz na stav asynchronní úlohy.
+     */
+    @GetMapping("/ingest-async/{jobId}/status")
+    @ResponseStatus(HttpStatus.OK)
+    public Map<String, Object> getAsyncJobStatus(@PathVariable String jobId) {
+        AsyncJobStatus status = asyncJobs.get(jobId);
+
+        if (status == null) {
+            return Map.of(
+                    "jobId", jobId,
+                    "status", "NOT_FOUND",
+                    "message", "Job not found or expired");
+        }
+
+        Map<String, Object> response = new java.util.HashMap<>();
+        response.put("jobId", jobId);
+        response.put("status", status.status());
+        if (status.measurementId() != null) {
+            response.put("measurementId", status.measurementId());
+        }
+        if (status.error() != null) {
+            response.put("error", status.error());
+        }
+
+        return response;
+    }
+
+    /**
+     * Asynchronní zpracování měření.
+     * Běží ve vlastním thread poolu 'deviceIntegrationExecutor'.
+     */
+    @Async("deviceIntegrationExecutor")
+    protected void processIngestAsync(String jobId, DeviceIngestRequest request) {
+        try {
+            log.debug("Processing async job {} for device {}", jobId, request.getDeviceCode());
+
+            // Načtení přístroje
+            Device device = deviceRepository.findByCode(request.getDeviceCode())
+                    .orElseThrow(() -> new NotFoundException("Device not found: " + request.getDeviceCode()));
+
+            if (!device.getActive()) {
+                throw new DeviceIntegrationException("Device is not active");
+            }
+
+            // Načtení šablony
+            MeasurementTemplate template = null;
+            if (request.getTemplateId() != null) {
+                template = templateRepository.findById(request.getTemplateId()).orElse(null);
+            }
+
+            // Transformace a uložení
+            Measurement measurement = transformToMeasurement(request, device, template);
+            Measurement saved = measurementService.save(request.getProjectId(), measurement);
+
+            // Aktualizace stavu
+            asyncJobs.put(jobId, new AsyncJobStatus("COMPLETED", saved.getId(), null));
+
+            log.info("Async job {} completed, measurement ID: {}", jobId, saved.getId());
+
+        } catch (Exception e) {
+            log.error("Async job {} failed: {}", jobId, e.getMessage());
+            asyncJobs.put(jobId, new AsyncJobStatus("FAILED", null, e.getMessage()));
+        }
+    }
+
+    /**
+     * Záznam o stavu asynchronní úlohy.
+     */
+    public record AsyncJobStatus(String status, Long measurementId, String error) {
+    }
+
     /**
      * Batch import více měření z přístroje.
      * 
@@ -246,13 +379,22 @@ public class DeviceIntegrationController {
         Device device = deviceRepository.findByCode(deviceCode)
                 .orElseThrow(() -> new NotFoundException("Device not found"));
 
-        // TODO: Device entity doesn't have project relationship yet
-        // For now, return empty list. To implement properly, add Device-Project
-        // relationship
-        // or allow passing projectId as a query parameter
+        // Fetch templates from device's associated project
         List<TemplateInfoResponse> response = List.of();
+        if (device.getProject() != null) {
+            List<MeasurementTemplate> templates = templateRepository
+                    .findByProject_IdOrderByNameAsc(device.getProject().getId());
+            response = templates.stream()
+                    .map(t -> new TemplateInfoResponse(
+                            t.getId(),
+                            t.getName(),
+                            t.getFields().stream()
+                                    .map(f -> new TemplateFieldInfo(f.getName(), f.getType(), f.getRequired()))
+                                    .toList()))
+                    .toList();
+        }
 
-        return new ObjectResponse<>(response, 1);
+        return new ObjectResponse<>(response, response.size());
     }
 
     // ============ HELPER METHODS ============

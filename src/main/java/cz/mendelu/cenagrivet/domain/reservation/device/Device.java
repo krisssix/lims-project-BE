@@ -1,5 +1,6 @@
 package cz.mendelu.cenagrivet.domain.reservation.device;
 
+import cz.mendelu.cenagrivet.domain.project.Project;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
@@ -28,4 +29,8 @@ public class Device {
 
     @Column(nullable = false)
     private Boolean active = Boolean.TRUE;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "project_id")
+    private Project project;
 }

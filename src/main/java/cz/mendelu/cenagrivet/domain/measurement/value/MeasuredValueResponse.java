@@ -53,7 +53,7 @@ public class MeasuredValueResponse {
             this.originalName = fo.getOriginalName();
             this.contentType = fo.getContentType();
             this.sizeBytes = fo.getSizeBytes();
-            this.downloadUrl = "/files/" + fo.getId() + "/download";
+            this.downloadUrl = "files/" + fo.getId() + "/download";
         }
     }
 }

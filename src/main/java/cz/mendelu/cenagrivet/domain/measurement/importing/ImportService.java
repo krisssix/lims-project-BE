@@ -25,14 +25,17 @@ public class ImportService {
     private final MeasurementImportSessionRepository sessionRepo;
     private final MeasurementTemplateRepository templateRepo;
     private final ProjectService projectService;
+    private final ColumnMappingService columnMappingService;
     private final ObjectMapper mapper = new ObjectMapper();
 
     public ImportService(MeasurementImportSessionRepository sessionRepo,
-                         MeasurementTemplateRepository templateRepo,
-                         ProjectService projectService) {
+            MeasurementTemplateRepository templateRepo,
+            ProjectService projectService,
+            ColumnMappingService columnMappingService) {
         this.sessionRepo = sessionRepo;
         this.templateRepo = templateRepo;
         this.projectService = projectService;
+        this.columnMappingService = columnMappingService;
     }
 
     @Transactional
@@ -109,7 +112,7 @@ public class ImportService {
     @Transactional
     public ImportCommitResponse applyMappingAndCommit(Long sessionId, ImportMappingRequest req) {
         MeasurementImportSession session = sessionRepo.findById(sessionId).orElseThrow(NotFoundException::new);
-        if (session.getState() != SessionState.PREVIEW_READY && session.getState()!=SessionState.MAPPED) {
+        if (session.getState() != SessionState.PREVIEW_READY && session.getState() != SessionState.MAPPED) {
             throw new IllegalStateException("Session not in preview/mapped state");
         }
         MeasurementTemplate template = templateRepo.findById(req.getTemplateId()).orElseThrow(NotFoundException::new);
@@ -123,6 +126,16 @@ public class ImportService {
 
         session.setState(SessionState.COMMITTED);
         sessionRepo.save(session);
+
+        // Uložení mapování pro budoucí importy (learning)
+        // VALUE mappings: sloupec -> pole šablony
+        if (req.getMapping() != null && !req.getMapping().isEmpty()) {
+            columnMappingService.saveMappings(req.getTemplateId(), req.getMapping());
+        }
+        // SERIES mappings: blok -> typ série
+        if (req.getSeriesMapping() != null && !req.getSeriesMapping().isEmpty()) {
+            columnMappingService.saveSeriesMappings(req.getTemplateId(), req.getSeriesMapping());
+        }
 
         ImportCommitResponse r = new ImportCommitResponse();
         r.setSessionId(session.getId());
@@ -154,11 +167,12 @@ public class ImportService {
             return out;
         }
         int idx = Optional.ofNullable(req.getTableIndex()).orElse(0);
-        if (idx < 0 || idx >= parsed.size()) idx = 0;
+        if (idx < 0 || idx >= parsed.size())
+            idx = 0;
         ParsedTable t = parsed.get(idx);
 
         List<TemplateSuggestionResponse.TemplateField> fields = new ArrayList<>();
-        Map<String,String> mapping = new LinkedHashMap<>();
+        Map<String, String> mapping = new LinkedHashMap<>();
 
         int rowCount = t.getRows().size();
         for (int c = 0; c < t.getHeaders().size(); c++) {
@@ -195,25 +209,29 @@ public class ImportService {
     }
 
     private static String deriveTemplateName(String tableName) {
-        if (tableName == null || tableName.isBlank()) return "Šablona";
+        if (tableName == null || tableName.isBlank())
+            return "Šablona";
         String s = tableName.trim();
-        if (s.length() > 64) s = s.substring(0, 64);
+        if (s.length() > 64)
+            s = s.substring(0, 64);
         return s;
     }
 
     private static String deriveDeviceCodeMaybe(String tableName, List<String> headers) {
         String probe = (tableName == null ? "" : tableName) + " " + String.join(" ", headers);
-        var m2 = java.util.regex.Pattern.compile("\\bM\\d{1,3}\\b", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(probe);
-        if (m2.find()) return m2.group().toUpperCase(Locale.ROOT);
+        var m2 = java.util.regex.Pattern.compile("\\bM\\d{1,3}\\b", java.util.regex.Pattern.CASE_INSENSITIVE)
+                .matcher(probe);
+        if (m2.find())
+            return m2.group().toUpperCase(Locale.ROOT);
         return null;
     }
 
-    private static List<Map<String,String>> buildSamples(List<String> headers, List<List<String>> rows) {
-        List<Map<String,String>> sample = new ArrayList<>();
+    private static List<Map<String, String>> buildSamples(List<String> headers, List<List<String>> rows) {
+        List<Map<String, String>> sample = new ArrayList<>();
         int limit = Math.min(10, rows.size());
         for (int i = 0; i < limit; i++) {
             List<String> row = rows.get(i);
-            Map<String,String> m = new LinkedHashMap<>();
+            Map<String, String> m = new LinkedHashMap<>();
             for (int c = 0; c < headers.size(); c++) {
                 String key = headers.get(c);
                 String val = c < row.size() ? Optional.ofNullable(row.get(c)).orElse("") : "";
@@ -237,7 +255,8 @@ public class ImportService {
             ColumnType type = TypeInfer.inferForColumn(samples);
 
             int nonEmpty = (int) Arrays.stream(samples).filter(s -> s != null && !s.trim().isEmpty()).count();
-            int distinct = (int) Arrays.stream(samples).filter(s -> s != null && !s.trim().isEmpty()).distinct().count();
+            int distinct = (int) Arrays.stream(samples).filter(s -> s != null && !s.trim().isEmpty()).distinct()
+                    .count();
 
             ColumnPreview colPreview = new ColumnPreview();
             colPreview.setIndex(col);
@@ -253,10 +272,12 @@ public class ImportService {
 
     // FIX: chybějící pomocná metoda
     private static String saneFieldName(String header, String normalized, int idx) {
-        // 1) primárně lidská hlavička; 2) fallback normalized; 3) fallback "field_{idx+1}"
+        // 1) primárně lidská hlavička; 2) fallback normalized; 3) fallback
+        // "field_{idx+1}"
         String candidate = (header != null && !header.trim().isEmpty()) ? header.trim()
                 : (normalized != null ? normalized.trim() : "");
-        if (candidate.isBlank()) candidate = "field_" + (idx + 1);
+        if (candidate.isBlank())
+            candidate = "field_" + (idx + 1);
 
         // Normalizace na bezpečný název (písmena/čísla/underscore)
         candidate = HeaderNormalizer.normalize(candidate);
@@ -279,7 +300,10 @@ public class ImportService {
     }
 
     private String writeJson(Object o) {
-        try { return mapper.writeValueAsString(o); }
-        catch (Exception e) { throw new RuntimeException(e); }
+        try {
+            return mapper.writeValueAsString(o);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 }

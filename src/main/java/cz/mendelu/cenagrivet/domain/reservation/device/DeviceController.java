@@ -58,7 +58,7 @@ public class DeviceController {
     @PatchMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public ObjectResponse<DeviceResponse> update(@PathVariable Long id,
-            @Valid @RequestBody DeviceUpdateRequest req) {
+                                                 @Valid @RequestBody DeviceUpdateRequest req) {
         Device d = repo.findById(id).orElseThrow();
         if (req.getName() != null && !req.getName().trim().isEmpty()) {
             d.setName(req.getName().trim());
@@ -96,11 +96,19 @@ public class DeviceController {
         if (ids == null || ids.isEmpty()) {
             return;
         }
-        for (Long id : ids) {
-            repo.findById(id).ifPresent(d -> {
-                d.setActive(false);
-                repo.save(d);
-            });
+        Iterable<Device> devices = repo.findAllById(ids);
+        devices.forEach(d -> d.setActive(false));
+        repo.saveAll(devices);
+    }
+
+    @PostMapping("/bulk-reactivate")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void reactivateBulk(@RequestBody List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return;
         }
+        Iterable<Device> devices = repo.findAllById(ids);
+        devices.forEach(d -> d.setActive(true));
+        repo.saveAll(devices);
     }
 }

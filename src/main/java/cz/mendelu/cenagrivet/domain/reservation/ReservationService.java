@@ -21,6 +21,7 @@ public class ReservationService {
 
     private static final int MAX_OCCURRENCES = 52; // Max weekly for a year
     private static final ZoneId ZONE = ZoneId.of("Europe/Prague"); // Lab timezone
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ReservationService.class);
 
     private final ReservationRepository reservationRepository;
     private final DeviceRepository deviceRepository;
@@ -28,9 +29,9 @@ public class ReservationService {
     private final UserService userService;
 
     public ReservationService(ReservationRepository reservationRepository,
-            DeviceRepository deviceRepository,
-            ProjectService projectService,
-            UserService userService) {
+                              DeviceRepository deviceRepository,
+                              ProjectService projectService,
+                              UserService userService) {
         this.reservationRepository = reservationRepository;
         this.deviceRepository = deviceRepository;
         this.projectService = projectService;
@@ -168,14 +169,31 @@ public class ReservationService {
      */
     @Transactional
     public void deleteSeries(String seriesId) {
+        deleteSeries(seriesId, null);
+    }
+
+    /**
+     * Deletes all reservations in a series, optionally starting from a specific
+     * time.
+     */
+    @Transactional
+    public void deleteSeries(String seriesId, Long fromTimestamp) {
         if (seriesId == null || seriesId.isBlank()) {
             throw new IllegalArgumentException("seriesId is required");
         }
-        reservationRepository.deleteBySeriesId(seriesId);
+        log.info("Deleting series {} from timestamp {}", seriesId, fromTimestamp);
+        if (fromTimestamp == null) {
+            reservationRepository.deleteBySeriesId(seriesId);
+        } else {
+            List<Reservation> toDelete = reservationRepository.findBySeriesIdAndStartTimeGreaterThanEqual(seriesId,
+                    fromTimestamp);
+            log.info("Found {} reservations to delete in series {}", toDelete.size(), seriesId);
+            reservationRepository.deleteAll(toDelete);
+        }
     }
 
     public Reservation buildAndValidate(String title, Long start, Long end, Long projectId, String deviceCode,
-            String username, String note) {
+                                        String username, String note) {
         if (start == null || end == null || end <= start) {
             throw new IllegalArgumentException("endTime must be greater than startTime");
         }
@@ -238,6 +256,11 @@ public class ReservationService {
             r.setOwner(owner);
         }
 
+        if (req.getProjectId() != null) {
+            r.setProject(projectService.getProjectById(req.getProjectId())
+                    .orElseThrow(() -> new NotFoundException("Project not found")));
+        }
+
         if (req.getNote() != null) {
             String note = req.getNote().trim();
             r.setNote(note.isEmpty() ? null : note);
@@ -249,10 +272,12 @@ public class ReservationService {
         }
 
         // Kolize na zařízení (vyloučit aktuální ID)
-        boolean overlap = reservationRepository.existsOverlapForDevice(
-                r.getDevice().getCode(), r.getStartTime(), r.getEndTime(), r.getId());
-        if (overlap) {
-            throw new ConflictException("Device is already reserved in the selected time range");
+        if (!Boolean.TRUE.equals(req.getForce())) {
+            boolean overlap = reservationRepository.existsOverlapForDevice(
+                    r.getDevice().getCode(), r.getStartTime(), r.getEndTime(), r.getId());
+            if (overlap) {
+                throw new ConflictException("Device is already reserved in the selected time range");
+            }
         }
 
         return reservationRepository.save(r);
@@ -264,5 +289,197 @@ public class ReservationService {
                 .orElseThrow(() -> new NotFoundException("Reservation not found"));
         r.setNote(note);
         return reservationRepository.save(r);
+    }
+
+    @Transactional
+    public List<Reservation> updateSeries(Long referenceId, ReservationUpdateRequest req, String scope) {
+        log.info("Updating series for referenceId={}, scope={}. Payload: {}", referenceId, scope, req);
+        Reservation reference = reservationRepository.findById(referenceId)
+                .orElseThrow(() -> new NotFoundException("Reservation not found"));
+
+        if (reference.getSeriesId() == null) {
+            return List.of(update(referenceId, req));
+        }
+
+        // REGENERATION: If recurrence rule changes, we must regenerate the series (or
+        // part of it)
+        if (req.getRecurrence() != null) {
+            log.info("Regenerating series {} with new recurrence rule", reference.getSeriesId());
+            boolean isFollowing = "following".equalsIgnoreCase(scope);
+            Long effectiveStart = req.getStartTime() != null ? req.getStartTime() : reference.getStartTime();
+
+            // 1. Delete old events based on scope
+            if (isFollowing) {
+                // Delete from this event onwards
+                deleteSeries(reference.getSeriesId(), reference.getStartTime());
+            } else {
+                // Delete entire series
+                deleteSeries(reference.getSeriesId());
+            }
+
+            // 2. Build Create Request
+            ReservationRequest newReq = new ReservationRequest();
+            newReq.setTitle(req.getTitle() != null ? req.getTitle() : reference.getTitle());
+            newReq.setStartTime(effectiveStart);
+            newReq.setEndTime(req.getEndTime() != null ? req.getEndTime() : reference.getEndTime());
+
+            String deviceCode = req.getDeviceCode() != null ? req.getDeviceCode() : reference.getDevice().getCode();
+            newReq.setDeviceCode(deviceCode);
+
+            newReq.setProjectId(req.getProjectId() != null ? req.getProjectId() : reference.getProject().getId());
+
+            String username = req.getUsername() != null ? req.getUsername() : reference.getOwner().getUsername();
+            newReq.setUsername(username);
+
+            newReq.setNote(req.getNote() != null ? req.getNote() : reference.getNote());
+            newReq.setRecurrence(req.getRecurrence());
+            newReq.setForce(Boolean.TRUE.equals(req.getForce()));
+
+            // 3. Create new series
+            return createWithRecurrence(newReq);
+        }
+
+        List<Reservation> targets;
+        if ("following".equalsIgnoreCase(scope)) {
+            targets = reservationRepository.findBySeriesIdAndStartTimeGreaterThanEqual(reference.getSeriesId(),
+                    reference.getStartTime());
+            String newSeriesId = UUID.randomUUID().toString();
+            log.info("Splitting series {} to new series {} starting from {}", reference.getSeriesId(), newSeriesId,
+                    reference.getStartTime());
+            for (Reservation t : targets) {
+                t.setSeriesId(newSeriesId);
+            }
+        } else {
+            targets = reservationRepository.findBySeriesId(reference.getSeriesId());
+        }
+        log.info("Found {} targets for update in series {} with scope {}", targets.size(), reference.getSeriesId(),
+                scope);
+
+        boolean timeChanged = req.getStartTime() != null || req.getEndTime() != null;
+        LocalTime masterTime = null;
+        long masterDuration = 0;
+        long daysDelta = 0;
+
+        if (timeChanged) {
+            Long effStart = req.getStartTime() != null ? req.getStartTime() : reference.getStartTime();
+            Long effEnd = req.getEndTime() != null ? req.getEndTime() : reference.getEndTime();
+
+            ZonedDateTime refZdt = Instant.ofEpochMilli(reference.getStartTime()).atZone(ZONE);
+            ZonedDateTime masterZdt = Instant.ofEpochMilli(effStart).atZone(ZONE);
+
+            masterTime = masterZdt.toLocalTime();
+            masterDuration = effEnd - effStart;
+            daysDelta = java.time.temporal.ChronoUnit.DAYS.between(refZdt.toLocalDate(), masterZdt.toLocalDate());
+        }
+
+        Device newDevice = null;
+        if (req.getDeviceCode() != null) {
+            newDevice = deviceRepository.findByCode(req.getDeviceCode())
+                    .orElseThrow(() -> new NotFoundException("Device not found"));
+        }
+        User newOwner = null;
+        if (req.getUsername() != null) {
+            newOwner = userService.findByUsername(req.getUsername())
+                    .orElseThrow(() -> new NotFoundException("User not found"));
+        }
+
+        Project newProject = null;
+        if (req.getProjectId() != null) {
+            newProject = projectService.getProjectById(req.getProjectId())
+                    .orElseThrow(() -> new NotFoundException("Project not found"));
+        }
+
+        for (Reservation r : targets) {
+            if (timeChanged) {
+                ZonedDateTime targetZdt = Instant.ofEpochMilli(r.getStartTime()).atZone(ZONE);
+                LocalDate newTargetDate = targetZdt.toLocalDate().plusDays(daysDelta);
+                ZonedDateTime newTargetStart = newTargetDate.atTime(masterTime).atZone(ZONE);
+
+                r.setStartTime(newTargetStart.toInstant().toEpochMilli());
+                r.setEndTime(r.getStartTime() + masterDuration);
+            }
+
+            if (req.getTitle() != null && !req.getTitle().isBlank())
+                r.setTitle(req.getTitle().trim());
+            if (newDevice != null)
+                r.setDevice(newDevice);
+            if (newOwner != null)
+                r.setOwner(newOwner);
+            if (newProject != null)
+                r.setProject(newProject);
+            if (req.getNote() != null)
+                r.setNote(req.getNote());
+
+            if (r.getEndTime() <= r.getStartTime()) {
+                throw new IllegalArgumentException(
+                        "endTime must be greater than startTime (for reservation " + r.getId() + ")");
+            }
+        }
+
+        if (!Boolean.TRUE.equals(req.getForce())) {
+            for (Reservation r : targets) {
+                boolean overlap = reservationRepository.existsOverlapForDevice(
+                        r.getDevice().getCode(), r.getStartTime(), r.getEndTime(), r.getId());
+                if (overlap) {
+                    throw new ConflictException("Conflict detected for "
+                            + LocalDateTime.ofInstant(Instant.ofEpochMilli(r.getStartTime()), ZONE));
+                }
+            }
+        }
+
+        return (List<Reservation>) reservationRepository.saveAll(targets);
+    }
+
+    public RecurrenceRequest inferRecurrence(String seriesId) {
+        if (seriesId == null)
+            return null;
+        List<Reservation> list = reservationRepository.findBySeriesId(seriesId);
+        if (list.size() < 2) {
+            return null;
+        }
+
+        list.sort(java.util.Comparator.comparing(Reservation::getStartTime));
+
+        long diff = list.get(1).getStartTime() - list.get(0).getStartTime();
+        long tolerance = 3600_000 * 2; // 2 hours
+        long day = 24 * 3600_000L;
+
+        RecurrenceRequest req = new RecurrenceRequest();
+        req.setCount(list.size());
+
+        if (Math.abs(diff - day) < tolerance) {
+            req.setRecurrenceType("DAILY");
+            req.setInterval(1);
+        } else if (Math.abs(diff - 7 * day) < tolerance) {
+            req.setRecurrenceType("WEEKLY");
+            req.setInterval(1);
+            ZonedDateTime zdt = Instant.ofEpochMilli(list.get(0).getStartTime()).atZone(ZONE);
+            req.setDaysOfWeek(List.of(zdt.getDayOfWeek().getValue()));
+        } else if (Math.abs(diff - 365 * day) < 5 * day) {
+            req.setRecurrenceType("YEARLY");
+            req.setInterval(1);
+        } else {
+            // Try N days
+            long ratio = Math.round((double) diff / day);
+            if (ratio > 0 && Math.abs(diff - ratio * day) < tolerance) {
+                if (ratio % 7 == 0) {
+                    req.setRecurrenceType("WEEKLY");
+                    req.setInterval((int) (ratio / 7));
+                    ZonedDateTime zdt = Instant.ofEpochMilli(list.get(0).getStartTime()).atZone(ZONE);
+                    req.setDaysOfWeek(List.of(zdt.getDayOfWeek().getValue()));
+                } else {
+                    req.setRecurrenceType("DAILY");
+                    req.setInterval((int) ratio);
+                }
+            } else {
+                if (diff > 27 * day && diff < 32 * day) {
+                    req.setRecurrenceType("MONTHLY");
+                    req.setInterval(1);
+                } else {
+                    return null;
+                }
+            }
+        }
+        return req;
     }
 }

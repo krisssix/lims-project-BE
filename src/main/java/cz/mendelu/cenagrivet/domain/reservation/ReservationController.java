@@ -45,9 +45,9 @@ public class ReservationController {
     @GetMapping("/by-project/{projectId}")
     @ResponseStatus(HttpStatus.OK)
     public ArrayResponse<ReservationResponse> listByProjectAndInterval(@PathVariable Long projectId,
-            @RequestParam Long from,
-            @RequestParam Long to,
-            @RequestParam(required = false) String deviceCodes) {
+                                                                       @RequestParam Long from,
+                                                                       @RequestParam Long to,
+                                                                       @RequestParam(required = false) String deviceCodes) {
         List<String> codes = (deviceCodes == null || deviceCodes.isBlank())
                 ? List.of()
                 : Arrays.stream(deviceCodes.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList();
@@ -62,7 +62,7 @@ public class ReservationController {
     @PatchMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public ObjectResponse<ReservationResponse> update(@PathVariable Long id,
-            @Valid @RequestBody ReservationUpdateRequest req) {
+                                                      @Valid @RequestBody ReservationUpdateRequest req) {
         Reservation updated = reservationService.update(id, req);
         return ObjectResponse.of(updated, ReservationResponse::new);
     }
@@ -70,7 +70,7 @@ public class ReservationController {
     @PatchMapping("/{id}/note")
     @ResponseStatus(HttpStatus.OK)
     public ObjectResponse<ReservationResponse> updateNote(@PathVariable Long id,
-            @Valid @RequestBody ReservationNoteUpdateRequest req) {
+                                                          @Valid @RequestBody ReservationNoteUpdateRequest req) {
         Reservation updated = reservationService.updateNote(id, req.getNote());
         return ObjectResponse.of(updated, ReservationResponse::new);
     }
@@ -83,7 +83,7 @@ public class ReservationController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id,
-            @RequestParam(required = false, defaultValue = "false") boolean deleteSeries) {
+                       @RequestParam(required = false, defaultValue = "false") boolean deleteSeries) {
         if (deleteSeries) {
             // First find the reservation to get its seriesId
             // We need a findById method - for now, we'll just delete by series if they pass
@@ -101,8 +101,24 @@ public class ReservationController {
      */
     @DeleteMapping("/series/{seriesId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteSeries(@PathVariable String seriesId) {
-        reservationService.deleteSeries(seriesId);
+    public void deleteSeries(@PathVariable String seriesId,
+                             @RequestParam(required = false) Long from) {
+        reservationService.deleteSeries(seriesId, from);
+    }
+
+    /**
+     * Update or split a series.
+     * scope = 'series' -> update all in series (recurrence pattern)
+     * scope = 'following' -> split series and update following
+     */
+    @PatchMapping("/{id}/series")
+    @ResponseStatus(HttpStatus.OK)
+    public ArrayResponse<ReservationResponse> updateSeries(@PathVariable Long id,
+                                                           @RequestParam(defaultValue = "series") String scope,
+                                                           @Valid @RequestBody ReservationUpdateRequest req) {
+        List<Reservation> updated = reservationService.updateSeries(id, req, scope);
+        List<ReservationResponse> res = updated.stream().map(ReservationResponse::new).toList();
+        return new ArrayResponse<>(res, res.size());
     }
 
     /**
@@ -112,5 +128,15 @@ public class ReservationController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteBulk(@RequestBody List<Long> ids) {
         reservationService.deleteAll(ids);
+    }
+
+    /**
+     * Infer recurrence rule for a given series.
+     */
+    @GetMapping("/series/{seriesId}/recurrence")
+    @ResponseStatus(HttpStatus.OK)
+    public ObjectResponse<RecurrenceRequest> getSeriesRecurrence(@PathVariable String seriesId) {
+        RecurrenceRequest inferred = reservationService.inferRecurrence(seriesId);
+        return new ObjectResponse<>(inferred, 1);
     }
 }

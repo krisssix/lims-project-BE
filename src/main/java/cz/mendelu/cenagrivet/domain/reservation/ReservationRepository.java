@@ -49,5 +49,9 @@ public interface ReservationRepository extends CrudRepository<Reservation, Long>
   // Methods for series management
   List<Reservation> findBySeriesId(String seriesId);
 
+  @Query("SELECT r FROM Reservation r WHERE r.seriesId = :seriesId AND r.startTime >= :startTime")
+  List<Reservation> findBySeriesIdAndStartTimeGreaterThanEqual(@Param("seriesId") String seriesId,
+      @Param("startTime") Long startTime);
+
   void deleteBySeriesId(String seriesId);
 }

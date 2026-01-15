@@ -33,12 +33,6 @@ public class MeasurementSeriesResponse {
         this.xUnit = s.getXUnit();
         this.yUnit = s.getYUnit();
 
-        // DEBUG - přidej před try block
-        System.out.println("=== SERIES DEBUG ===");
-        System.out.println("seriesType: " + s.getSeriesType());
-        System.out.println("xValuesJson: " + s.getXValuesJson());
-        System.out.println("yValuesJson: " + s.getYValuesJson());
-        System.out.println("====================");
 
         // Parse JSON strings to lists
         try {

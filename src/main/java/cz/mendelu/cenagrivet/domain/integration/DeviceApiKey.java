@@ -11,16 +11,18 @@ import java.time.Instant;
 /**
  * Entita reprezentující API klíč pro autentizaci přístrojů.
  * 
- * <p>Každý přístroj s API má přidělen unikátní klíč, který se
+ * <p>
+ * Každý přístroj s API má přidělen unikátní klíč, který se
  * používá k autentizaci při zasílání měření. Klíč je vázán
- * na konkrétní přístroj a projekt.</p>
+ * na konkrétní přístroj a projekt.
+ * </p>
  * 
  * <h3>Bezpečnostní doporučení:</h3>
  * <ul>
- *   <li>Klíče jsou ukládány jako SHA-256 hash</li>
- *   <li>Platnost klíče je časově omezena</li>
- *   <li>Klíč lze kdykoliv revokovat</li>
- *   <li>Každé použití klíče se loguje</li>
+ * <li>Klíče jsou ukládány jako SHA-256 hash</li>
+ * <li>Platnost klíče je časově omezena</li>
+ * <li>Klíč lze kdykoliv revokovat</li>
+ * <li>Každé použití klíče se loguje</li>
  * </ul>
  */
 @Entity
@@ -57,9 +59,11 @@ public class DeviceApiKey {
 
     /**
      * ID projektu, pro který je klíč platný.
+     * Pokud není uvedeno, klíč může být použit pro zasílání dat do libovolného
+     * projektu
+     * (projekt se specifikuje v DeviceIngestRequest).
      */
-    @NotNull
-    @Column(name = "project_id", nullable = false)
+    @Column(name = "project_id")
     private Long projectId;
 
     /**
@@ -109,7 +113,8 @@ public class DeviceApiKey {
      * Zkontroluje, zda klíč není expirován.
      */
     public boolean isExpired() {
-        if (expiresAt == null) return false;
+        if (expiresAt == null)
+            return false;
         return Instant.now().isAfter(expiresAt);
     }
 

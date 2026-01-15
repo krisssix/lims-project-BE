@@ -11,6 +11,9 @@ public class ReservationUpdateRequest {
     private String deviceCode;
     private String username;
     private String note;
+    private Boolean force;
+    private RecurrenceRequest recurrence;
+    private Long projectId;
 
     public boolean isEmpty() {
         return title == null &&
@@ -18,6 +21,8 @@ public class ReservationUpdateRequest {
                 endTime == null &&
                 deviceCode == null &&
                 username == null &&
-                note == null;
+                note == null &&
+                recurrence == null &&
+                projectId == null;
     }
 }

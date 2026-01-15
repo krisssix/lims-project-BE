@@ -176,7 +176,7 @@ public class UniversalParser {
                 .filter(row -> {
                     if (row.isEmpty()) return true;
                     String first = row.get(0);
-                    return first == null || !isComputedStat(first);
+                    return !isComputedStat(first);
                 })
                 .collect(Collectors.toList());
     }

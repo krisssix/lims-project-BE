@@ -6,7 +6,16 @@ import java.util.List;
 
 @Data
 public class ImportMappingRequest {
-    private Map<String,String> mapping; // header -> templateFieldName
+    /** Mapování sloupců: header -> templateFieldName */
+    private Map<String, String> mapping;
+
+    /**
+     * Mapování sérií: blockName -> seriesType (SIZE_DISTRIBUTION, X_INTENSITY, ...)
+     */
+    private Map<String, String> seriesMapping;
+
     private Long templateId;
-    private List<Integer> selectedRowIndexes; // které opravdu commitnout (bez summary)
+
+    /** Které řádky commitnout (bez summary) */
+    private List<Integer> selectedRowIndexes;
 }
