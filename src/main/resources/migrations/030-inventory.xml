@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="030-inventory-1" author="Kiki">
+        <comment>Create inventory_category table for organizing inventory items</comment>
+        <createTable tableName="inventory_category">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(1000)"/>
+            <column name="color" type="VARCHAR(64)"/>
+            <column name="project_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="inventory_category"
+                baseColumnNames="project_id"
+                referencedTableName="project"
+                referencedColumnNames="id"
+                constraintName="fk_inventory_category_project"
+                onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="030-inventory-2" author="Kiki">
+        <comment>Create inventory_item table for lab inventory management</comment>
+        <createTable tableName="inventory_item">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="code" type="VARCHAR(64)"/>
+            <column name="description" type="VARCHAR(2000)"/>
+            <column name="quantity" type="DOUBLE" defaultValue="0"/>
+            <column name="unit" type="VARCHAR(32)"/>
+            <column name="location" type="VARCHAR(255)"/>
+            <column name="category_id" type="BIGINT"/>
+            <column name="project_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="BIGINT"/>
+            <column name="updated_at" type="BIGINT"/>
+        </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="inventory_item"
+                baseColumnNames="category_id"
+                referencedTableName="inventory_category"
+                referencedColumnNames="id"
+                constraintName="fk_inventory_item_category"
+                onDelete="SET NULL"/>
+
+        <addForeignKeyConstraint
+                baseTableName="inventory_item"
+                baseColumnNames="project_id"
+                referencedTableName="project"
+                referencedColumnNames="id"
+                constraintName="fk_inventory_item_project"
+                onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="030-inventory-3" author="Kiki">
+        <comment>Create measurement_inventory_link table for linking measurements to inventory items</comment>
+        <createTable tableName="measurement_inventory_link">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="measurement_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="inventory_item_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="quantity_used" type="DOUBLE"/>
+            <column name="note" type="VARCHAR(500)"/>
+        </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="measurement_inventory_link"
+                baseColumnNames="measurement_id"
+                referencedTableName="measurement"
+                referencedColumnNames="id"
+                constraintName="fk_measurement_inventory_link_measurement"
+                onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint
+                baseTableName="measurement_inventory_link"
+                baseColumnNames="inventory_item_id"
+                referencedTableName="inventory_item"
+                referencedColumnNames="id"
+                constraintName="fk_measurement_inventory_link_item"
+                onDelete="CASCADE"/>
+    </changeSet>
+
+</databaseChangeLog>

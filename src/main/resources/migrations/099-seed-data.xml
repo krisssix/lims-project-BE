@@ -1,0 +1,888 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- ============================================== -->
+    <!-- SEED DATA - Sample data for demonstration     -->
+    <!-- Run only in development environment           -->
+    <!-- ============================================== -->
+
+    <!-- Projects -->
+    <changeSet id="seed-001-projects" author="Kiki" context="dev">
+        <comment>Sample projects for demonstration</comment>
+        <insert tableName="project">
+            <column name="id" valueNumeric="1"/>
+            <column name="name" value="Analýza nanočástic LNP"/>
+            <column name="description" value="Výzkum lipidových nanočástic pro mRNA vakcíny"/>
+            <column name="start_date" valueNumeric="1704067200000"/>
+            <column name="end_date" valueNumeric="1735689600000"/>
+            <column name="color" value="#4CAF50"/>
+        </insert>
+        <insert tableName="project">
+            <column name="id" valueNumeric="2"/>
+            <column name="name" value="Spektroskopie proteinů"/>
+            <column name="description" value="Strukturální analýza proteinových komplexů"/>
+            <column name="start_date" valueNumeric="1704067200000"/>
+            <column name="end_date" valueNumeric="1767225600000"/>
+            <column name="color" value="#2196F3"/>
+        </insert>
+        <insert tableName="project">
+            <column name="id" valueNumeric="3"/>
+            <column name="name" value="HPLC validace metod"/>
+            <column name="description" value="Validace analytických metod pro farmaceutické účely"/>
+            <column name="start_date" valueNumeric="1719792000000"/>
+            <column name="end_date" valueNumeric="1751328000000"/>
+            <column name="color" value="#FF9800"/>
+        </insert>
+    </changeSet>
+
+    <!-- Users (synced from Keycloak) -->
+    <changeSet id="seed-002-users" author="Kiki" context="dev">
+        <comment>Sample users for demonstration</comment>
+        <insert tableName="users">
+            <column name="username" value="admin"/>
+            <column name="email" value="admin@mendelu.cz"/>
+        </insert>
+        <insert tableName="users">
+            <column name="username" value="user1"/>
+            <column name="email" value="user1@mendelu.cz"/>
+        </insert>
+        <insert tableName="users">
+            <column name="username" value="user2"/>
+            <column name="email" value="user2@mendelu.cz"/>
+        </insert>
+    </changeSet>
+
+    <!-- Project Members -->
+    <changeSet id="seed-003-project-members" author="Kiki" context="dev">
+        <comment>Link users to projects</comment>
+        <insert tableName="project_member">
+            <column name="project_id" valueNumeric="1"/>
+            <column name="username" value="user1"/>
+            <column name="color" value="#4CAF50"/>
+        </insert>
+        <insert tableName="project_member">
+            <column name="project_id" valueNumeric="1"/>
+            <column name="username" value="user2"/>
+            <column name="color" value="#2196F3"/>
+        </insert>
+        <insert tableName="project_member">
+            <column name="project_id" valueNumeric="2"/>
+            <column name="username" value="user2"/>
+            <column name="color" value="#9C27B0"/>
+        </insert>
+        <insert tableName="project_member">
+            <column name="project_id" valueNumeric="2"/>
+            <column name="username" value="admin"/>
+            <column name="color" value="#FF5722"/>
+        </insert>
+        <insert tableName="project_member">
+            <column name="project_id" valueNumeric="3"/>
+            <column name="username" value="user1"/>
+            <column name="color" value="#607D8B"/>
+        </insert>
+        <insert tableName="project_member">
+            <column name="project_id" valueNumeric="3"/>
+            <column name="username" value="user2"/>
+            <column name="color" value="#795548"/>
+        </insert>
+    </changeSet>
+
+    <!-- Devices (laboratory instruments) -->
+    <changeSet id="seed-004-devices" author="Kiki" context="dev">
+        <comment>Laboratory instruments</comment>
+        <insert tableName="device">
+            <column name="id" valueNumeric="1"/>
+            <column name="code" value="ZS"/>
+            <column name="name" value="Zetasizer Nano ZS"/>
+            <column name="color" value="#E91E63"/>
+            <column name="active" valueBoolean="true"/>
+        </insert>
+        <insert tableName="device">
+            <column name="id" valueNumeric="2"/>
+            <column name="code" value="HPLC"/>
+            <column name="name" value="HPLC Agilent 1260"/>
+            <column name="color" value="#3F51B5"/>
+            <column name="active" valueBoolean="true"/>
+        </insert>
+        <insert tableName="device">
+            <column name="id" valueNumeric="3"/>
+            <column name="code" value="UV"/>
+            <column name="name" value="UV-VIS Spektrofotometr"/>
+            <column name="color" value="#009688"/>
+            <column name="active" valueBoolean="true"/>
+        </insert>
+        <insert tableName="device">
+            <column name="id" valueNumeric="4"/>
+            <column name="code" value="FL"/>
+            <column name="name" value="Fluorimetr"/>
+            <column name="color" value="#FF5722"/>
+            <column name="active" valueBoolean="true"/>
+        </insert>
+        <insert tableName="device">
+            <column name="id" valueNumeric="5"/>
+            <column name="code" value="LC-MS"/>
+            <column name="name" value="LC-MS Thermo"/>
+            <column name="color" value="#673AB7"/>
+            <column name="active" valueBoolean="true"/>
+        </insert>
+        <insert tableName="device">
+            <column name="id" valueNumeric="6"/>
+            <column name="code" value="PCR"/>
+            <column name="name" value="Real-Time PCR"/>
+            <column name="color" value="#4CAF50"/>
+            <column name="active" valueBoolean="true"/>
+        </insert>
+        <insert tableName="device">
+            <column name="id" valueNumeric="7"/>
+            <column name="code" value="CENT"/>
+            <column name="name" value="Ultracentrifuga"/>
+            <column name="color" value="#795548"/>
+            <column name="active" valueBoolean="true"/>
+        </insert>
+        <insert tableName="device">
+            <column name="id" valueNumeric="8"/>
+            <column name="code" value="VAH"/>
+            <column name="name" value="Analytické váhy"/>
+            <column name="color" value="#607D8B"/>
+            <column name="active" valueBoolean="true"/>
+        </insert>
+        <insert tableName="device">
+            <column name="id" valueNumeric="9"/>
+            <column name="code" value="pH"/>
+            <column name="name" value="pH metr"/>
+            <column name="color" value="#00BCD4"/>
+            <column name="active" valueBoolean="true"/>
+        </insert>
+        <insert tableName="device">
+            <column name="id" valueNumeric="10"/>
+            <column name="code" value="FTIR"/>
+            <column name="name" value="FTIR Spektrometr"/>
+            <column name="color" value="#8BC34A"/>
+            <column name="active" valueBoolean="false"/>
+        </insert>
+    </changeSet>
+
+    <!-- Measurement Templates -->
+    <changeSet id="seed-005-templates" author="Kiki" context="dev">
+        <comment>Measurement templates for different instruments</comment>
+        <!-- Zetasizer Template -->
+        <insert tableName="measurement_template">
+            <column name="id" valueNumeric="1"/>
+            <column name="name" value="DLS měření - základní"/>
+            <column name="project_id" valueNumeric="1"/>
+            <column name="device_id" valueNumeric="1"/>
+        </insert>
+        <!-- HPLC Template -->
+        <insert tableName="measurement_template">
+            <column name="id" valueNumeric="2"/>
+            <column name="name" value="HPLC analýza"/>
+            <column name="project_id" valueNumeric="3"/>
+            <column name="device_id" valueNumeric="2"/>
+        </insert>
+        <!-- UV-VIS Template -->
+        <insert tableName="measurement_template">
+            <column name="id" valueNumeric="3"/>
+            <column name="name" value="UV-VIS absorpce"/>
+            <column name="project_id" valueNumeric="2"/>
+            <column name="device_id" valueNumeric="3"/>
+        </insert>
+        <!-- Váhy Template -->
+        <insert tableName="measurement_template">
+            <column name="id" valueNumeric="4"/>
+            <column name="name" value="Vážení vzorků"/>
+            <column name="project_id" valueNumeric="1"/>
+            <column name="device_id" valueNumeric="8"/>
+        </insert>
+    </changeSet>
+
+    <!-- Template Blocks -->
+    <changeSet id="seed-006-template-blocks" author="Kiki" context="dev">
+        <comment>Blocks for templates</comment>
+        <!-- DLS Template Blocks -->
+        <insert tableName="measurement_template_block">
+            <column name="id" valueNumeric="1"/>
+            <column name="block_index" valueNumeric="0"/>
+            <column name="title" value="Parametry měření"/>
+            <column name="template_id" valueNumeric="1"/>
+        </insert>
+        <insert tableName="measurement_template_block">
+            <column name="id" valueNumeric="2"/>
+            <column name="block_index" valueNumeric="1"/>
+            <column name="title" value="Výsledky DLS"/>
+            <column name="template_id" valueNumeric="1"/>
+        </insert>
+        <!-- HPLC Template Blocks -->
+        <insert tableName="measurement_template_block">
+            <column name="id" valueNumeric="3"/>
+            <column name="block_index" valueNumeric="0"/>
+            <column name="title" value="Parametry separace"/>
+            <column name="template_id" valueNumeric="2"/>
+        </insert>
+        <insert tableName="measurement_template_block">
+            <column name="id" valueNumeric="4"/>
+            <column name="block_index" valueNumeric="1"/>
+            <column name="title" value="Výsledky"/>
+            <column name="template_id" valueNumeric="2"/>
+        </insert>
+        <!-- UV-VIS Blocks -->
+        <insert tableName="measurement_template_block">
+            <column name="id" valueNumeric="5"/>
+            <column name="block_index" valueNumeric="0"/>
+            <column name="title" value="Nastavení"/>
+            <column name="template_id" valueNumeric="3"/>
+        </insert>
+        <!-- Váhy Block -->
+        <insert tableName="measurement_template_block">
+            <column name="id" valueNumeric="6"/>
+            <column name="block_index" valueNumeric="0"/>
+            <column name="title" value="Vážení"/>
+            <column name="template_id" valueNumeric="4"/>
+        </insert>
+    </changeSet>
+
+    <!-- Template Fields -->
+    <changeSet id="seed-007-template-fields" author="Kiki" context="dev">
+        <comment>Fields for template blocks</comment>
+        <!-- DLS Block 1 Fields -->
+        <insert tableName="measurement_template_field">
+            <column name="id" valueNumeric="1"/>
+            <column name="order_index" valueNumeric="0"/>
+            <column name="type" value="text"/>
+            <column name="required" valueBoolean="true"/>
+            <column name="name" value="Název vzorku"/>
+            <column name="template_id" valueNumeric="1"/>
+            <column name="block_id" valueNumeric="1"/>
+        </insert>
+        <insert tableName="measurement_template_field">
+            <column name="id" valueNumeric="2"/>
+            <column name="order_index" valueNumeric="1"/>
+            <column name="type" value="float"/>
+            <column name="required" valueBoolean="true"/>
+            <column name="name" value="Koncentrace (mg/ml)"/>
+            <column name="template_id" valueNumeric="1"/>
+            <column name="block_id" valueNumeric="1"/>
+        </insert>
+        <insert tableName="measurement_template_field">
+            <column name="id" valueNumeric="3"/>
+            <column name="order_index" valueNumeric="2"/>
+            <column name="type" value="float"/>
+            <column name="required" valueBoolean="true"/>
+            <column name="name" value="Teplota (°C)"/>
+            <column name="template_id" valueNumeric="1"/>
+            <column name="block_id" valueNumeric="1"/>
+        </insert>
+        <!-- DLS Block 2 Fields -->
+        <insert tableName="measurement_template_field">
+            <column name="id" valueNumeric="4"/>
+            <column name="order_index" valueNumeric="0"/>
+            <column name="type" value="float"/>
+            <column name="required" valueBoolean="true"/>
+            <column name="name" value="Z-Average (nm)"/>
+            <column name="template_id" valueNumeric="1"/>
+            <column name="block_id" valueNumeric="2"/>
+        </insert>
+        <insert tableName="measurement_template_field">
+            <column name="id" valueNumeric="5"/>
+            <column name="order_index" valueNumeric="1"/>
+            <column name="type" value="float"/>
+            <column name="required" valueBoolean="true"/>
+            <column name="name" value="PDI"/>
+            <column name="template_id" valueNumeric="1"/>
+            <column name="block_id" valueNumeric="2"/>
+        </insert>
+        <insert tableName="measurement_template_field">
+            <column name="id" valueNumeric="6"/>
+            <column name="order_index" valueNumeric="2"/>
+            <column name="type" value="float"/>
+            <column name="required" valueBoolean="false"/>
+            <column name="name" value="Zeta potenciál (mV)"/>
+            <column name="template_id" valueNumeric="1"/>
+            <column name="block_id" valueNumeric="2"/>
+        </insert>
+        <!-- HPLC Fields -->
+        <insert tableName="measurement_template_field">
+            <column name="id" valueNumeric="7"/>
+            <column name="order_index" valueNumeric="0"/>
+            <column name="type" value="text"/>
+            <column name="required" valueBoolean="true"/>
+            <column name="name" value="Vzorek"/>
+            <column name="template_id" valueNumeric="2"/>
+            <column name="block_id" valueNumeric="3"/>
+        </insert>
+        <insert tableName="measurement_template_field">
+            <column name="id" valueNumeric="8"/>
+            <column name="order_index" valueNumeric="1"/>
+            <column name="type" value="float"/>
+            <column name="required" valueBoolean="true"/>
+            <column name="name" value="Průtok (ml/min)"/>
+            <column name="template_id" valueNumeric="2"/>
+            <column name="block_id" valueNumeric="3"/>
+        </insert>
+        <insert tableName="measurement_template_field">
+            <column name="id" valueNumeric="9"/>
+            <column name="order_index" valueNumeric="0"/>
+            <column name="type" value="float"/>
+            <column name="required" valueBoolean="true"/>
+            <column name="name" value="Retenční čas (min)"/>
+            <column name="template_id" valueNumeric="2"/>
+            <column name="block_id" valueNumeric="4"/>
+        </insert>
+        <insert tableName="measurement_template_field">
+            <column name="id" valueNumeric="10"/>
+            <column name="order_index" valueNumeric="1"/>
+            <column name="type" value="float"/>
+            <column name="required" valueBoolean="true"/>
+            <column name="name" value="Plocha píku"/>
+            <column name="template_id" valueNumeric="2"/>
+            <column name="block_id" valueNumeric="4"/>
+        </insert>
+        <!-- UV-VIS Fields -->
+        <insert tableName="measurement_template_field">
+            <column name="id" valueNumeric="11"/>
+            <column name="order_index" valueNumeric="0"/>
+            <column name="type" value="float"/>
+            <column name="required" valueBoolean="true"/>
+            <column name="name" value="Vlnová délka (nm)"/>
+            <column name="template_id" valueNumeric="3"/>
+            <column name="block_id" valueNumeric="5"/>
+        </insert>
+        <insert tableName="measurement_template_field">
+            <column name="id" valueNumeric="12"/>
+            <column name="order_index" valueNumeric="1"/>
+            <column name="type" value="float"/>
+            <column name="required" valueBoolean="true"/>
+            <column name="name" value="Absorbance"/>
+            <column name="template_id" valueNumeric="3"/>
+            <column name="block_id" valueNumeric="5"/>
+        </insert>
+        <!-- Váhy Fields -->
+        <insert tableName="measurement_template_field">
+            <column name="id" valueNumeric="13"/>
+            <column name="order_index" valueNumeric="0"/>
+            <column name="type" value="text"/>
+            <column name="required" valueBoolean="true"/>
+            <column name="name" value="Označení vzorku"/>
+            <column name="template_id" valueNumeric="4"/>
+            <column name="block_id" valueNumeric="6"/>
+        </insert>
+        <insert tableName="measurement_template_field">
+            <column name="id" valueNumeric="14"/>
+            <column name="order_index" valueNumeric="1"/>
+            <column name="type" value="float"/>
+            <column name="required" valueBoolean="true"/>
+            <column name="name" value="Hmotnost (g)"/>
+            <column name="template_id" valueNumeric="4"/>
+            <column name="block_id" valueNumeric="6"/>
+        </insert>
+    </changeSet>
+
+    <!-- Measurements -->
+    <changeSet id="seed-008-measurements" author="Kiki" context="dev">
+        <comment>Sample measurements</comment>
+        <!-- DLS Measurements -->
+        <insert tableName="measurement">
+            <column name="id" valueNumeric="1"/>
+            <column name="value" valueNumeric="85.4"/>
+            <column name="type" value="DLS"/>
+            <column name="unit" value="nm"/>
+            <column name="timestamp" valueNumeric="1735689600000"/>
+            <column name="project_id" valueNumeric="1"/>
+        </insert>
+        <insert tableName="measurement">
+            <column name="id" valueNumeric="2"/>
+            <column name="value" valueNumeric="92.1"/>
+            <column name="type" value="DLS"/>
+            <column name="unit" value="nm"/>
+            <column name="timestamp" valueNumeric="1735776000000"/>
+            <column name="project_id" valueNumeric="1"/>
+        </insert>
+        <insert tableName="measurement">
+            <column name="id" valueNumeric="3"/>
+            <column name="value" valueNumeric="78.5"/>
+            <column name="type" value="DLS"/>
+            <column name="unit" value="nm"/>
+            <column name="timestamp" valueNumeric="1735862400000"/>
+            <column name="project_id" valueNumeric="1"/>
+        </insert>
+        <!-- HPLC Measurements -->
+        <insert tableName="measurement">
+            <column name="id" valueNumeric="4"/>
+            <column name="value" valueNumeric="4.52"/>
+            <column name="type" value="HPLC"/>
+            <column name="unit" value="min"/>
+            <column name="timestamp" valueNumeric="1735689600000"/>
+            <column name="project_id" valueNumeric="3"/>
+        </insert>
+        <insert tableName="measurement">
+            <column name="id" valueNumeric="5"/>
+            <column name="value" valueNumeric="4.58"/>
+            <column name="type" value="HPLC"/>
+            <column name="unit" value="min"/>
+            <column name="timestamp" valueNumeric="1735776000000"/>
+            <column name="project_id" valueNumeric="3"/>
+        </insert>
+        <!-- UV-VIS -->
+        <insert tableName="measurement">
+            <column name="id" valueNumeric="6"/>
+            <column name="value" valueNumeric="0.854"/>
+            <column name="type" value="UV-VIS"/>
+            <column name="unit" value="AU"/>
+            <column name="timestamp" valueNumeric="1735862400000"/>
+            <column name="project_id" valueNumeric="2"/>
+        </insert>
+        <!-- Váhy -->
+        <insert tableName="measurement">
+            <column name="id" valueNumeric="7"/>
+            <column name="value" valueNumeric="0.1523"/>
+            <column name="type" value="Weight"/>
+            <column name="unit" value="g"/>
+            <column name="timestamp" valueNumeric="1735948800000"/>
+            <column name="project_id" valueNumeric="1"/>
+        </insert>
+    </changeSet>
+
+    <!-- Measurement Values -->
+    <changeSet id="seed-009-measurement-values" author="Kiki" context="dev">
+        <comment>Values for measurements</comment>
+        <!-- Measurement 1 (DLS) Values -->
+        <insert tableName="measurement_value">
+            <column name="order_index" valueNumeric="0"/>
+            <column name="name" value="Název vzorku"/>
+            <column name="type" value="text"/>
+            <column name="text_value" value="LNP-001-A"/>
+            <column name="measurement_id" valueNumeric="1"/>
+            <column name="block_index" valueNumeric="0"/>
+            <column name="record_index" valueNumeric="0"/>
+        </insert>
+        <insert tableName="measurement_value">
+            <column name="order_index" valueNumeric="1"/>
+            <column name="name" value="Koncentrace (mg/ml)"/>
+            <column name="type" value="float"/>
+            <column name="number_value" valueNumeric="0.5"/>
+            <column name="measurement_id" valueNumeric="1"/>
+            <column name="block_index" valueNumeric="0"/>
+            <column name="record_index" valueNumeric="0"/>
+        </insert>
+        <insert tableName="measurement_value">
+            <column name="order_index" valueNumeric="2"/>
+            <column name="name" value="Teplota (°C)"/>
+            <column name="type" value="float"/>
+            <column name="number_value" valueNumeric="25.0"/>
+            <column name="measurement_id" valueNumeric="1"/>
+            <column name="block_index" valueNumeric="0"/>
+            <column name="record_index" valueNumeric="0"/>
+        </insert>
+        <insert tableName="measurement_value">
+            <column name="order_index" valueNumeric="0"/>
+            <column name="name" value="Z-Average (nm)"/>
+            <column name="type" value="float"/>
+            <column name="number_value" valueNumeric="85.4"/>
+            <column name="measurement_id" valueNumeric="1"/>
+            <column name="block_index" valueNumeric="1"/>
+            <column name="record_index" valueNumeric="0"/>
+        </insert>
+        <insert tableName="measurement_value">
+            <column name="order_index" valueNumeric="1"/>
+            <column name="name" value="PDI"/>
+            <column name="type" value="float"/>
+            <column name="number_value" valueNumeric="0.079"/>
+            <column name="measurement_id" valueNumeric="1"/>
+            <column name="block_index" valueNumeric="1"/>
+            <column name="record_index" valueNumeric="0"/>
+        </insert>
+        <insert tableName="measurement_value">
+            <column name="order_index" valueNumeric="2"/>
+            <column name="name" value="Zeta potenciál (mV)"/>
+            <column name="type" value="float"/>
+            <column name="number_value" valueNumeric="-12.3"/>
+            <column name="measurement_id" valueNumeric="1"/>
+            <column name="block_index" valueNumeric="1"/>
+            <column name="record_index" valueNumeric="0"/>
+        </insert>
+        <!-- Measurement 2 (DLS) Values -->
+        <insert tableName="measurement_value">
+            <column name="order_index" valueNumeric="0"/>
+            <column name="name" value="Název vzorku"/>
+            <column name="type" value="text"/>
+            <column name="text_value" value="LNP-001-B"/>
+            <column name="measurement_id" valueNumeric="2"/>
+            <column name="block_index" valueNumeric="0"/>
+            <column name="record_index" valueNumeric="0"/>
+        </insert>
+        <insert tableName="measurement_value">
+            <column name="order_index" valueNumeric="1"/>
+            <column name="name" value="Koncentrace (mg/ml)"/>
+            <column name="type" value="float"/>
+            <column name="number_value" valueNumeric="1.0"/>
+            <column name="measurement_id" valueNumeric="2"/>
+            <column name="block_index" valueNumeric="0"/>
+            <column name="record_index" valueNumeric="0"/>
+        </insert>
+        <insert tableName="measurement_value">
+            <column name="order_index" valueNumeric="2"/>
+            <column name="name" value="Teplota (°C)"/>
+            <column name="type" value="float"/>
+            <column name="number_value" valueNumeric="25.0"/>
+            <column name="measurement_id" valueNumeric="2"/>
+            <column name="block_index" valueNumeric="0"/>
+            <column name="record_index" valueNumeric="0"/>
+        </insert>
+        <insert tableName="measurement_value">
+            <column name="order_index" valueNumeric="0"/>
+            <column name="name" value="Z-Average (nm)"/>
+            <column name="type" value="float"/>
+            <column name="number_value" valueNumeric="92.1"/>
+            <column name="measurement_id" valueNumeric="2"/>
+            <column name="block_index" valueNumeric="1"/>
+            <column name="record_index" valueNumeric="0"/>
+        </insert>
+        <insert tableName="measurement_value">
+            <column name="order_index" valueNumeric="1"/>
+            <column name="name" value="PDI"/>
+            <column name="type" value="float"/>
+            <column name="number_value" valueNumeric="0.112"/>
+            <column name="measurement_id" valueNumeric="2"/>
+            <column name="block_index" valueNumeric="1"/>
+            <column name="record_index" valueNumeric="0"/>
+        </insert>
+        <!-- Measurement 4 (HPLC) Values -->
+        <insert tableName="measurement_value">
+            <column name="order_index" valueNumeric="0"/>
+            <column name="name" value="Vzorek"/>
+            <column name="type" value="text"/>
+            <column name="text_value" value="Standard-01"/>
+            <column name="measurement_id" valueNumeric="4"/>
+            <column name="block_index" valueNumeric="0"/>
+            <column name="record_index" valueNumeric="0"/>
+        </insert>
+        <insert tableName="measurement_value">
+            <column name="order_index" valueNumeric="1"/>
+            <column name="name" value="Průtok (ml/min)"/>
+            <column name="type" value="float"/>
+            <column name="number_value" valueNumeric="1.0"/>
+            <column name="measurement_id" valueNumeric="4"/>
+            <column name="block_index" valueNumeric="0"/>
+            <column name="record_index" valueNumeric="0"/>
+        </insert>
+        <insert tableName="measurement_value">
+            <column name="order_index" valueNumeric="0"/>
+            <column name="name" value="Retenční čas (min)"/>
+            <column name="type" value="float"/>
+            <column name="number_value" valueNumeric="4.52"/>
+            <column name="measurement_id" valueNumeric="4"/>
+            <column name="block_index" valueNumeric="1"/>
+            <column name="record_index" valueNumeric="0"/>
+        </insert>
+        <insert tableName="measurement_value">
+            <column name="order_index" valueNumeric="1"/>
+            <column name="name" value="Plocha píku"/>
+            <column name="type" value="float"/>
+            <column name="number_value" valueNumeric="125634.5"/>
+            <column name="measurement_id" valueNumeric="4"/>
+            <column name="block_index" valueNumeric="1"/>
+            <column name="record_index" valueNumeric="0"/>
+        </insert>
+        <!-- Measurement 6 (UV-VIS) Values -->
+        <insert tableName="measurement_value">
+            <column name="order_index" valueNumeric="0"/>
+            <column name="name" value="Vlnová délka (nm)"/>
+            <column name="type" value="float"/>
+            <column name="number_value" valueNumeric="280"/>
+            <column name="measurement_id" valueNumeric="6"/>
+            <column name="block_index" valueNumeric="0"/>
+            <column name="record_index" valueNumeric="0"/>
+        </insert>
+        <insert tableName="measurement_value">
+            <column name="order_index" valueNumeric="1"/>
+            <column name="name" value="Absorbance"/>
+            <column name="type" value="float"/>
+            <column name="number_value" valueNumeric="0.854"/>
+            <column name="measurement_id" valueNumeric="6"/>
+            <column name="block_index" valueNumeric="0"/>
+            <column name="record_index" valueNumeric="0"/>
+        </insert>
+        <!-- Measurement 7 (Váhy) Values -->
+        <insert tableName="measurement_value">
+            <column name="order_index" valueNumeric="0"/>
+            <column name="name" value="Označení vzorku"/>
+            <column name="type" value="text"/>
+            <column name="text_value" value="Vzorek A"/>
+            <column name="measurement_id" valueNumeric="7"/>
+            <column name="block_index" valueNumeric="0"/>
+            <column name="record_index" valueNumeric="0"/>
+        </insert>
+        <insert tableName="measurement_value">
+            <column name="order_index" valueNumeric="1"/>
+            <column name="name" value="Hmotnost (g)"/>
+            <column name="type" value="float"/>
+            <column name="number_value" valueNumeric="0.1523"/>
+            <column name="measurement_id" valueNumeric="7"/>
+            <column name="block_index" valueNumeric="0"/>
+            <column name="record_index" valueNumeric="0"/>
+        </insert>
+    </changeSet>
+
+    <!-- Measurement Series (distribution curves) -->
+    <changeSet id="seed-010-measurement-series" author="Kiki" context="dev">
+        <comment>Data series for DLS measurements</comment>
+        <insert tableName="measurement_series">
+            <column name="measurement_id" valueNumeric="1"/>
+            <column name="series_type" value="intensity"/>
+            <column name="series_name" value="Size Distribution by Intensity"/>
+            <column name="x_values" value="[0.4,0.5,0.6,0.7,0.8,0.9,1,2,3,4,5,6,7,8,9,10,20,30,40,50,60,70,80,90,100,200,300,400,500,600,700,800,900,1000]"/>
+            <column name="y_values" value="[0,0,0,0,0,0,0,0,0,0,0,0.1,0.3,0.8,1.5,2.8,8.5,12.3,14.2,15.8,16.5,15.2,12.8,8.5,5.2,2.1,0.8,0.3,0.1,0,0,0,0,0]"/>
+            <column name="x_unit" value="nm"/>
+            <column name="y_unit" value="%"/>
+        </insert>
+        <insert tableName="measurement_series">
+            <column name="measurement_id" valueNumeric="2"/>
+            <column name="series_type" value="intensity"/>
+            <column name="series_name" value="Size Distribution by Intensity"/>
+            <column name="x_values" value="[0.4,0.5,0.6,0.7,0.8,0.9,1,2,3,4,5,6,7,8,9,10,20,30,40,50,60,70,80,90,100,200,300,400,500,600,700,800,900,1000]"/>
+            <column name="y_values" value="[0,0,0,0,0,0,0,0,0,0,0.2,0.5,1.2,2.5,4.8,7.2,11.5,13.8,14.5,13.2,11.5,9.2,6.5,3.8,1.8,0.5,0.2,0.1,0,0,0,0,0,0]"/>
+            <column name="x_unit" value="nm"/>
+            <column name="y_unit" value="%"/>
+        </insert>
+    </changeSet>
+
+    <!-- Reservations -->
+    <changeSet id="seed-011-reservations" author="Kiki" context="dev">
+        <comment>Sample reservations for devices</comment>
+        <!-- Current week reservations (adjust timestamps as needed) -->
+        <insert tableName="reservation">
+            <column name="title" value="DLS měření LNP"/>
+            <column name="start_time" valueNumeric="1735898400000"/>
+            <column name="end_time" valueNumeric="1735909200000"/>
+            <column name="note" value="Měření série LNP-001"/>
+            <column name="device_id" valueNumeric="1"/>
+            <column name="project_id" valueNumeric="1"/>
+            <column name="username" value="user1"/>
+        </insert>
+        <insert tableName="reservation">
+            <column name="title" value="HPLC kalibrace"/>
+            <column name="start_time" valueNumeric="1735984800000"/>
+            <column name="end_time" valueNumeric="1736006400000"/>
+            <column name="note" value="Kalibrační křivka pro novou metodu"/>
+            <column name="device_id" valueNumeric="2"/>
+            <column name="project_id" valueNumeric="3"/>
+            <column name="username" value="user1"/>
+        </insert>
+        <insert tableName="reservation">
+            <column name="title" value="UV-VIS spektra proteinů"/>
+            <column name="start_time" valueNumeric="1736071200000"/>
+            <column name="end_time" valueNumeric="1736082000000"/>
+            <column name="device_id" valueNumeric="3"/>
+            <column name="project_id" valueNumeric="2"/>
+            <column name="username" value="user2"/>
+        </insert>
+        <insert tableName="reservation">
+            <column name="title" value="Údržba LC-MS"/>
+            <column name="start_time" valueNumeric="1736157600000"/>
+            <column name="end_time" valueNumeric="1736179200000"/>
+            <column name="note" value="Pravidelná údržba a čištění"/>
+            <column name="device_id" valueNumeric="5"/>
+            <column name="project_id" valueNumeric="1"/>
+            <column name="username" value="admin"/>
+        </insert>
+        <insert tableName="reservation">
+            <column name="title" value="PCR experiment"/>
+            <column name="start_time" valueNumeric="1736244000000"/>
+            <column name="end_time" valueNumeric="1736262000000"/>
+            <column name="device_id" valueNumeric="6"/>
+            <column name="project_id" valueNumeric="2"/>
+            <column name="username" value="user2"/>
+        </insert>
+        <insert tableName="reservation">
+            <column name="title" value="Fluorimetr měření"/>
+            <column name="start_time" valueNumeric="1736330400000"/>
+            <column name="end_time" valueNumeric="1736341200000"/>
+            <column name="device_id" valueNumeric="4"/>
+            <column name="project_id" valueNumeric="1"/>
+            <column name="username" value="user1"/>
+        </insert>
+    </changeSet>
+
+    <!-- Inventory Categories -->
+    <changeSet id="seed-012-inventory-categories" author="Kiki" context="dev">
+        <comment>Inventory categories</comment>
+        <insert tableName="inventory_category">
+            <column name="id" valueNumeric="1"/>
+            <column name="name" value="Chemikálie"/>
+            <column name="description" value="Laboratorní chemikálie a reagencie"/>
+            <column name="color" value="#E91E63"/>
+            <column name="project_id" valueNumeric="1"/>
+        </insert>
+        <insert tableName="inventory_category">
+            <column name="id" valueNumeric="2"/>
+            <column name="name" value="Spotřební materiál"/>
+            <column name="description" value="Jednorázové laboratorní potřeby"/>
+            <column name="color" value="#00BCD4"/>
+            <column name="project_id" valueNumeric="1"/>
+        </insert>
+        <insert tableName="inventory_category">
+            <column name="id" valueNumeric="3"/>
+            <column name="name" value="Pufry a roztoky"/>
+            <column name="description" value="Připravené pufry a roztoky"/>
+            <column name="color" value="#4CAF50"/>
+            <column name="project_id" valueNumeric="1"/>
+        </insert>
+    </changeSet>
+
+    <!-- Inventory Items -->
+    <changeSet id="seed-013-inventory-items" author="Kiki" context="dev">
+        <comment>Inventory items</comment>
+        <insert tableName="inventory_item">
+            <column name="id" valueNumeric="1"/>
+            <column name="name" value="Ethanol 96%"/>
+            <column name="code" value="ETH-96"/>
+            <column name="description" value="Denaturovaný ethanol pro laboratorní použití"/>
+            <column name="quantity" valueNumeric="2500"/>
+            <column name="unit" value="ml"/>
+            <column name="location" value="Sklad A, police 3"/>
+            <column name="category_id" valueNumeric="1"/>
+            <column name="project_id" valueNumeric="1"/>
+            <column name="created_at" valueNumeric="1735689600000"/>
+        </insert>
+        <insert tableName="inventory_item">
+            <column name="id" valueNumeric="2"/>
+            <column name="name" value="PBS pufr 10x"/>
+            <column name="code" value="PBS-10X"/>
+            <column name="description" value="Fosfátový pufr, koncentrát"/>
+            <column name="quantity" valueNumeric="500"/>
+            <column name="unit" value="ml"/>
+            <column name="location" value="Lednice 2"/>
+            <column name="category_id" valueNumeric="3"/>
+            <column name="project_id" valueNumeric="1"/>
+            <column name="created_at" valueNumeric="1735689600000"/>
+        </insert>
+        <insert tableName="inventory_item">
+            <column name="id" valueNumeric="3"/>
+            <column name="name" value="Kyvety plastové"/>
+            <column name="code" value="KYV-PL"/>
+            <column name="description" value="Jednorázové plastové kyvety pro UV-VIS"/>
+            <column name="quantity" valueNumeric="150"/>
+            <column name="unit" value="ks"/>
+            <column name="location" value="Sklad B, zásuvka 1"/>
+            <column name="category_id" valueNumeric="2"/>
+            <column name="project_id" valueNumeric="1"/>
+            <column name="created_at" valueNumeric="1735689600000"/>
+        </insert>
+        <insert tableName="inventory_item">
+            <column name="id" valueNumeric="4"/>
+            <column name="name" value="Chloroform p.a."/>
+            <column name="code" value="CHCl3"/>
+            <column name="description" value="Chloroform pro analýzu"/>
+            <column name="quantity" valueNumeric="1000"/>
+            <column name="unit" value="ml"/>
+            <column name="location" value="Sklad rozpouštědel"/>
+            <column name="category_id" valueNumeric="1"/>
+            <column name="project_id" valueNumeric="1"/>
+            <column name="created_at" valueNumeric="1735689600000"/>
+        </insert>
+        <insert tableName="inventory_item">
+            <column name="id" valueNumeric="5"/>
+            <column name="name" value="HEPES pufr"/>
+            <column name="code" value="HEPES"/>
+            <column name="description" value="HEPES pufr pH 7.4"/>
+            <column name="quantity" valueNumeric="250"/>
+            <column name="unit" value="ml"/>
+            <column name="location" value="Lednice 1"/>
+            <column name="category_id" valueNumeric="3"/>
+            <column name="project_id" valueNumeric="1"/>
+            <column name="created_at" valueNumeric="1735689600000"/>
+        </insert>
+    </changeSet>
+
+    <!-- Board Lists -->
+    <changeSet id="seed-014-board-lists" author="Kiki" context="dev">
+        <comment>Kanban board lists</comment>
+        <insert tableName="board_list">
+            <column name="id" valueNumeric="1"/>
+            <column name="project_id" valueNumeric="1"/>
+            <column name="name" value="K provedení"/>
+            <column name="list_order" valueNumeric="0"/>
+        </insert>
+        <insert tableName="board_list">
+            <column name="id" valueNumeric="2"/>
+            <column name="project_id" valueNumeric="1"/>
+            <column name="name" value="Probíhá"/>
+            <column name="list_order" valueNumeric="1"/>
+        </insert>
+        <insert tableName="board_list">
+            <column name="id" valueNumeric="3"/>
+            <column name="project_id" valueNumeric="1"/>
+            <column name="name" value="Dokončeno"/>
+            <column name="list_order" valueNumeric="2"/>
+        </insert>
+    </changeSet>
+
+    <!-- Board Cards -->
+    <changeSet id="seed-015-board-cards" author="Kiki" context="dev">
+        <comment>Kanban board cards</comment>
+        <insert tableName="board_card">
+            <column name="id" valueNumeric="1"/>
+            <column name="board_list_id" valueNumeric="1"/>
+            <column name="project_id" valueNumeric="1"/>
+            <column name="name" value="Připravit vzorky LNP"/>
+            <column name="card_order" valueNumeric="0"/>
+            <column name="description" value="Připravit sérii vzorků LNP pro DLS měření"/>
+            <column name="member_username" value="user1"/>
+        </insert>
+        <insert tableName="board_card">
+            <column name="id" valueNumeric="2"/>
+            <column name="board_list_id" valueNumeric="1"/>
+            <column name="project_id" valueNumeric="1"/>
+            <column name="name" value="Kalibrace Zetasizeru"/>
+            <column name="card_order" valueNumeric="1"/>
+            <column name="description" value="Provést kalibraci pomocí latex standardů"/>
+            <column name="member_username" value="user2"/>
+        </insert>
+        <insert tableName="board_card">
+            <column name="id" valueNumeric="3"/>
+            <column name="board_list_id" valueNumeric="2"/>
+            <column name="project_id" valueNumeric="1"/>
+            <column name="name" value="DLS měření série A"/>
+            <column name="card_order" valueNumeric="0"/>
+            <column name="description" value="Měření vzorků LNP-001-A až LNP-001-E"/>
+            <column name="member_username" value="user1"/>
+        </insert>
+        <insert tableName="board_card">
+            <column name="id" valueNumeric="4"/>
+            <column name="board_list_id" valueNumeric="3"/>
+            <column name="project_id" valueNumeric="1"/>
+            <column name="name" value="Analýza předběžných dat"/>
+            <column name="card_order" valueNumeric="0"/>
+            <column name="description" value="Statistická analýza prvních měření"/>
+            <column name="member_username" value="user1"/>
+        </insert>
+        <insert tableName="board_card">
+            <column name="id" valueNumeric="5"/>
+            <column name="board_list_id" valueNumeric="3"/>
+            <column name="project_id" valueNumeric="1"/>
+            <column name="name" value="Objednávka chemikálií"/>
+            <column name="card_order" valueNumeric="1"/>
+            <column name="description" value="Objednat ethanol a PBS"/>
+            <column name="member_username" value="user2"/>
+        </insert>
+    </changeSet>
+
+    <!-- Reset sequences after inserting with explicit IDs -->
+    <changeSet id="seed-999-reset-sequences" author="Kiki" context="dev" dbms="postgresql">
+        <comment>Reset sequences to continue after seed data</comment>
+        <sql>SELECT setval('project_id_seq', (SELECT MAX(id) FROM project));</sql>
+        <sql>SELECT setval('device_id_seq', (SELECT MAX(id) FROM device));</sql>
+        <sql>SELECT setval('measurement_template_id_seq', (SELECT MAX(id) FROM measurement_template));</sql>
+        <sql>SELECT setval('measurement_template_block_id_seq', (SELECT MAX(id) FROM measurement_template_block));</sql>
+        <sql>SELECT setval('measurement_template_field_id_seq', (SELECT MAX(id) FROM measurement_template_field));</sql>
+        <sql>SELECT setval('measurement_id_seq', (SELECT MAX(id) FROM measurement));</sql>
+        <sql>SELECT setval('inventory_category_id_seq', (SELECT MAX(id) FROM inventory_category));</sql>
+        <sql>SELECT setval('inventory_item_id_seq', (SELECT MAX(id) FROM inventory_item));</sql>
+        <sql>SELECT setval('board_list_id_seq', (SELECT MAX(id) FROM board_list));</sql>
+        <sql>SELECT setval('board_card_id_seq', (SELECT MAX(id) FROM board_card));</sql>
+    </changeSet>
+
+</databaseChangeLog>
