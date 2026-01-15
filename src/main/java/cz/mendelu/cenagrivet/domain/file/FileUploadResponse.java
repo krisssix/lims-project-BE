@@ -13,6 +13,8 @@ public class FileUploadResponse {
     private Long sizeBytes;
     private Long createdAt;
     private String downloadUrl;
+    private Long measurementId;
+    private String uploadedByUsername;
 
     public FileUploadResponse(FileObject fo) {
         this.id = fo.getId();
@@ -21,6 +23,8 @@ public class FileUploadResponse {
         this.contentType = fo.getContentType();
         this.sizeBytes = fo.getSizeBytes();
         this.createdAt = fo.getCreatedAt();
-        this.downloadUrl = "/files/" + fo.getId() + "/download";
+        this.downloadUrl = "files/" + fo.getId() + "/download";
+        this.measurementId = fo.getMeasurement() != null ? fo.getMeasurement().getId() : null;
+        this.uploadedByUsername = fo.getUploadedByUsername();
     }
 }

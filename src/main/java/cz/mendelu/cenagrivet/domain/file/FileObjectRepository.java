@@ -13,5 +13,7 @@ public interface FileObjectRepository extends JpaRepository<FileObject, Long> {
 
     List<FileObject> findByProject_Id(Long projectId);
 
+    List<FileObject> findByMeasurement_Id(Long measurementId);
+
     void deleteByStorageKey(String storageKey);
 }

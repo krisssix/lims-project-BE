@@ -28,5 +28,11 @@ public class MeasurementTemplateRequest {
      * Legacy flattened fields – kvůli starým importům / klientům.
      * Může být null – nové FE na to nespoléhá.
      */
+    /**
+     * Legacy flattened fields – kvůli starým importům / klientům.
+     * Může být null – nové FE na to nespoléhá.
+     */
     private List<TemplateFieldRequest> fields;
+
+    private String changeDescription;
 }

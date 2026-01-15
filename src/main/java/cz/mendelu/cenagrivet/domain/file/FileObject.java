@@ -1,5 +1,6 @@
 package cz.mendelu.cenagrivet.domain.file;
 
+import cz.mendelu.cenagrivet.domain.measurement.Measurement;
 import cz.mendelu.cenagrivet.domain.project.Project;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -39,8 +40,12 @@ public class FileObject {
     private String uploadedByUsername;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "project_id", nullable = false)
+    @JoinColumn(name = "project_id")
     private Project project;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "measurement_id")
+    private Measurement measurement;
 
     @PrePersist
     public void prePersist() {

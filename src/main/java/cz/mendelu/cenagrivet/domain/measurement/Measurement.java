@@ -83,6 +83,9 @@ public class Measurement {
     @Column(name = "zenodo_doi", length = 100)
     private String zenodoDoi; // DOI from Zenodo after publishing
 
+    @Column(name = "data_hash", length = 64)
+    private String dataHash; // SHA-256 hash for data integrity verification
+
     @OneToMany(mappedBy = "measurement", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("blockIndex ASC, recordIndex ASC, orderIndex ASC")
     private List<MeasurementValue> values = new ArrayList<>();

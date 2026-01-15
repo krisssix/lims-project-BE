@@ -29,6 +29,7 @@ public class MeasurementResponse {
         private String status; // "DRAFT" or "PUBLISHED"
         private Long zenodoRecordId; // Zenodo record ID for versioning
         private String zenodoDoi; // DOI from Zenodo
+        private String dataHash; // SHA-256 hash for data integrity
 
         public MeasurementResponse(Measurement m) {
                 this.id = m.getId();
@@ -57,5 +58,6 @@ public class MeasurementResponse {
                 this.status = m.getStatus() != null ? m.getStatus() : "PUBLISHED";
                 this.zenodoRecordId = m.getZenodoRecordId();
                 this.zenodoDoi = m.getZenodoDoi();
+                this.dataHash = m.getDataHash();
         }
 }

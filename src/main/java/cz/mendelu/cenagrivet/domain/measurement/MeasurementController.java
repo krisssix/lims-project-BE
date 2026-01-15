@@ -3,6 +3,8 @@ package cz.mendelu.cenagrivet.domain.measurement;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import cz.mendelu.cenagrivet.domain.file.FileObject;
 import cz.mendelu.cenagrivet.domain.file.FileObjectRepository;
+import cz.mendelu.cenagrivet.domain.file.FileStorageService;
+import cz.mendelu.cenagrivet.domain.file.FileUploadResponse;
 import cz.mendelu.cenagrivet.domain.measurement.series.MeasurementSeries;
 import cz.mendelu.cenagrivet.domain.measurement.series.MeasurementSeriesRequest;
 import cz.mendelu.cenagrivet.domain.measurement.value.MeasuredValueRequest;
@@ -12,10 +14,12 @@ import cz.mendelu.cenagrivet.utils.response.ArrayResponse;
 import cz.mendelu.cenagrivet.utils.response.ObjectResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -30,12 +34,14 @@ public class MeasurementController {
     private final MeasurementService service;
     private final ObjectMapper objectMapper;
     private final FileObjectRepository fileObjectRepository;
+    private final FileStorageService fileStorageService;
 
     public MeasurementController(MeasurementService service, ObjectMapper objectMapper,
-            FileObjectRepository fileObjectRepository) {
+            FileObjectRepository fileObjectRepository, FileStorageService fileStorageService) {
         this.service = service;
         this.objectMapper = objectMapper;
         this.fileObjectRepository = fileObjectRepository;
+        this.fileStorageService = fileStorageService;
     }
 
     @PostMapping("/project/{projectId}")
@@ -205,5 +211,38 @@ public class MeasurementController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteBulk(@RequestBody List<Long> ids) {
         service.deleteAll(ids);
+    }
+
+    // --- Attachment endpoints ---
+
+    @PostMapping(value = "/{id}/attachments", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public ObjectResponse<FileUploadResponse> uploadAttachment(
+            @PathVariable Long id,
+            @RequestParam("file") MultipartFile file,
+            @AuthenticationPrincipal Jwt jwt) {
+        if (file.isEmpty()) {
+            throw new IllegalArgumentException("File cannot be empty");
+        }
+        String username = null;
+        if (jwt != null) {
+            username = jwt.getClaim("preferred_username");
+        }
+        try {
+            FileObject saved = fileStorageService.storeForMeasurement(file, id, username);
+            FileUploadResponse response = new FileUploadResponse(saved);
+            return ObjectResponse.of(response, r -> r);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to upload attachment: " + e.getMessage(), e);
+        }
+    }
+
+    @GetMapping("/{id}/attachments")
+    @ResponseStatus(HttpStatus.OK)
+    public ArrayResponse<FileUploadResponse> listAttachments(@PathVariable Long id) {
+        List<FileUploadResponse> items = fileStorageService.getByMeasurementId(id).stream()
+                .map(FileUploadResponse::new)
+                .collect(Collectors.toList());
+        return new ArrayResponse<>(items, items.size());
     }
 }
