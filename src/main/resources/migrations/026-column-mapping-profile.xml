@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <!-- Tabulka pro ukládání mapování sloupců při importu -->
+    <changeSet id="026-column-mapping-profile-1" author="Kiki">
+        <comment>Vytvoření tabulky column_mapping_profile pro persistentní ukládání mapování sloupců a sérií</comment>
+        
+        <createTable tableName="column_mapping_profile">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="template_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="mapping_type" type="VARCHAR(20)" defaultValue="VALUE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="source_column_normalized" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="source_column_raw" type="VARCHAR(255)"/>
+            <column name="target_field_name" type="VARCHAR(255)"/>
+            <column name="target_series_type" type="VARCHAR(50)"/>
+            <column name="use_count" type="INT" defaultValueNumeric="1">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_used_at" type="BIGINT"/>
+            <column name="created_at" type="BIGINT"/>
+        </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="column_mapping_profile"
+                baseColumnNames="template_id"
+                referencedTableName="measurement_template"
+                referencedColumnNames="id"
+                constraintName="fk_cmp_template"
+                onDelete="CASCADE"/>
+
+        <createIndex tableName="column_mapping_profile" indexName="idx_cmp_template_source">
+            <column name="template_id"/>
+            <column name="source_column_normalized"/>
+        </createIndex>
+
+        <createIndex tableName="column_mapping_profile" indexName="idx_cmp_template_type">
+            <column name="template_id"/>
+            <column name="mapping_type"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable tableName="column_mapping_profile"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

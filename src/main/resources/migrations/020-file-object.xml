@@ -5,7 +5,7 @@
         xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-    <changeSet id="020-file-object-1" author="dev">
+    <changeSet id="020-file-object-1" author="Kiki">
         <comment>Create file_object table for storing file metadata</comment>
         <createTable tableName="file_object">
             <column name="id" type="BIGINT" autoIncrement="true">
@@ -34,7 +34,7 @@
                 onDelete="CASCADE"/>
     </changeSet>
 
-    <changeSet id="020-file-object-2" author="dev">
+    <changeSet id="020-file-object-2" author="Kiki">
         <comment>Add file_id column to measurement_value</comment>
         <addColumn tableName="measurement_value">
             <column name="file_id" type="BIGINT"/>

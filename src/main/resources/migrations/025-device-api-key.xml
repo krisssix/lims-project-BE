@@ -5,7 +5,7 @@
         xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
             http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
 
-    <changeSet id="025-device-api-key-table" author="knazarjanova">
+    <changeSet id="025-device-api-key-table" author="Kiki">
         <comment>Create table for device API keys used for automated instrument integration</comment>
         
         <createTable tableName="device_api_key">

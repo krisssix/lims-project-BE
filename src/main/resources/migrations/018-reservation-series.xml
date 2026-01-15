@@ -5,7 +5,7 @@
         xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-    <changeSet id="addSeriesIdToReservation" author="Antigravity">
+    <changeSet id="addSeriesIdToReservation" author="Kiki">
         <addColumn tableName="reservation">
             <column name="series_id" type="varchar(36)">
                 <constraints nullable="true"/>

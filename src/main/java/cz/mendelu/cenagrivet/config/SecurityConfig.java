@@ -16,7 +16,9 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
                 .cors().and()
+                .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> {
+                    auth.requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll();
                     auth.requestMatchers("/").permitAll();
                     auth.requestMatchers(org.springframework.http.HttpMethod.GET, "/files/**").permitAll();
                     auth.anyRequest().authenticated();
