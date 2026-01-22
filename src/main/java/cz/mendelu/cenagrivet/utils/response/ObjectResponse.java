@@ -11,14 +11,14 @@ public class ObjectResponse<T> {
 
     T content;
 
-    // factory method
+    // tovární metoda
     static public <I, T> ObjectResponse<T> of(I obj, Function<I, T> mapper) {
-        int version = 1; // example of meta information
+        int version = 1; // příklad metadat
         return new ObjectResponse<>(mapper.apply(obj), version);
     }
 
-    // Here is place for meta information about content:
+    // zde je místo pro metadata o obsahu:
 
-    int version; // example of meta information
+    int version; // příklad metadat
 
 }

@@ -1,4 +1,4 @@
-package cz.mendelu.cenagrivet.config.keycloack;
+package cz.mendelu.cenagrivet.config.keycloak;
 
 import lombok.Getter;
 import lombok.Setter;

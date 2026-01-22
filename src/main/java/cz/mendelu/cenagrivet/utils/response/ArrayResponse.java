@@ -12,7 +12,7 @@ public class ArrayResponse<T> {
 
     List<T> items;
 
-    // factory method
+    // tovární metoda
     static public <I, T> ArrayResponse<T> of(List<I> items, Function<I, T> mapper) {
         List<T> responses = items.stream()
                 .map(mapper)
@@ -20,7 +20,7 @@ public class ArrayResponse<T> {
         return new ArrayResponse<>(responses, responses.size());
     }
 
-    // Here is place for meta information about items:
+    // zde je místo pro metadata o položkách:
 
     int count;
 

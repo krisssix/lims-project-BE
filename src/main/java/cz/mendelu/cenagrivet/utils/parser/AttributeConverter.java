@@ -9,8 +9,8 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Utility class for converting string values to appropriate data types.
- * Provides type inference and conversion functionality.
+ * pomocná třída pro převod řetězcových hodnot na odpovídající datové typy.
+ * poskytuje funkce pro odvozování typů a jejich převod.
  */
 public class AttributeConverter {
 
@@ -22,14 +22,13 @@ public class AttributeConverter {
             DateTimeFormatter.ofPattern("MM/dd/yyyy"),
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"),
             DateTimeFormatter.ofPattern("dd.MM.yyyy"),
-            DateTimeFormatter.ofPattern("yyyy/MM/dd")
-    );
+            DateTimeFormatter.ofPattern("yyyy/MM/dd"));
 
     /**
-     * Infer the data type from a header name.
+     * odvodí datový typ z názvu hlavičky.
      * 
-     * @param headerName the header name to analyze
-     * @return the inferred DataType
+     * @param headerName název hlavičky k analýze
+     * @return odvozený datatype
      */
     public static DataType inferTypeFromHeader(String headerName) {
         if (headerName == null || headerName.isEmpty()) {
@@ -38,37 +37,37 @@ public class AttributeConverter {
 
         String lower = headerName.toLowerCase().trim();
 
-        // File-related headers
-        if (lower.contains("file") || lower.contains("filename") || 
-            lower.contains("path") || lower.endsWith(".txt") || 
-            lower.endsWith(".csv") || lower.endsWith(".dat")) {
+        // hlavičky související se soubory
+        if (lower.contains("file") || lower.contains("filename") ||
+                lower.contains("path") || lower.endsWith(".txt") ||
+                lower.endsWith(".csv") || lower.endsWith(".dat")) {
             return DataType.FILE;
         }
 
-        // Date/time headers
-        if (lower.contains("date") || lower.contains("time") || 
-            lower.contains("timestamp") || lower.equals("ts")) {
+        // hlavičky pro datum/čas
+        if (lower.contains("date") || lower.contains("time") ||
+                lower.contains("timestamp") || lower.equals("ts")) {
             return DataType.DATE;
         }
 
-        // Boolean headers
-        if (lower.contains("flag") || lower.contains("enabled") || 
-            lower.contains("disabled") || lower.contains("active") ||
-            lower.startsWith("is") || lower.startsWith("has")) {
+        // boolean hlavičky (ano/ne)
+        if (lower.contains("flag") || lower.contains("enabled") ||
+                lower.contains("disabled") || lower.contains("active") ||
+                lower.startsWith("is") || lower.startsWith("has")) {
             return DataType.BOOLEAN;
         }
 
-        // Numeric headers
-        if (lower.contains("count") || lower.contains("index") || 
-            lower.contains("id") || lower.equals("no") || 
-            lower.equals("number") || lower.equals("#")) {
+        // číselné hlavičky
+        if (lower.contains("count") || lower.contains("index") ||
+                lower.contains("id") || lower.equals("no") ||
+                lower.equals("number") || lower.equals("#")) {
             return DataType.INTEGER;
         }
 
         if (lower.contains("value") || lower.contains("measurement") ||
-            lower.contains("amount") || lower.contains("level") ||
-            lower.contains("rate") || lower.contains("ratio") ||
-            lower.contains("percent")) {
+                lower.contains("amount") || lower.contains("level") ||
+                lower.contains("rate") || lower.contains("ratio") ||
+                lower.contains("percent")) {
             return DataType.FLOAT;
         }
 
@@ -76,10 +75,10 @@ public class AttributeConverter {
     }
 
     /**
-     * Infer the data type from a value string.
+     * odvodí datový typ z hodnoty řetězce.
      * 
-     * @param value the value to analyze
-     * @return the inferred DataType
+     * @param value hodnota k analýze
+     * @return odvozený datatype
      */
     public static DataType inferTypeFromValue(String value) {
         if (value == null || value.trim().isEmpty()) {
@@ -88,36 +87,36 @@ public class AttributeConverter {
 
         String trimmed = value.trim();
 
-        // Check for boolean (but not numeric 0/1 which should be integers)
+        // kontrola pro boolean (ale ne číselné 0/1, které by měly být celá čísla)
         if (trimmed.equalsIgnoreCase("true") || trimmed.equalsIgnoreCase("false") ||
-            trimmed.equalsIgnoreCase("yes") || trimmed.equalsIgnoreCase("no")) {
+                trimmed.equalsIgnoreCase("yes") || trimmed.equalsIgnoreCase("no")) {
             return DataType.BOOLEAN;
         }
 
-        // Check for integer
+        // kontrola pro celé číslo
         try {
             Long.parseLong(trimmed);
             return DataType.INTEGER;
         } catch (NumberFormatException e) {
-            // Not an integer
+            // není celé číslo
         }
 
-        // Check for float
+        // kontrola pro desetinné číslo
         try {
             Double.parseDouble(trimmed);
             return DataType.FLOAT;
         } catch (NumberFormatException e) {
-            // Not a float
+            // není desetinné číslo
         }
 
-        // Check for date
+        // kontrola pro datum
         if (isDate(trimmed)) {
             return DataType.DATE;
         }
 
-        // Check for file path
-        if (trimmed.contains("/") || trimmed.contains("\\") || 
-            trimmed.matches(".*\\.[a-zA-Z0-9]{2,4}$")) {
+        // kontrola pro cestu k souboru
+        if (trimmed.contains("/") || trimmed.contains("\\") ||
+                trimmed.matches(".*\\.[a-zA-Z0-9]{2,4}$")) {
             return DataType.FILE;
         }
 
@@ -125,17 +124,17 @@ public class AttributeConverter {
     }
 
     /**
-     * Infer the best data type considering both header and value.
+     * odvodí nejvhodnější datový typ s ohledem na hlavičku i hodnotu.
      * 
-     * @param headerName the header name
-     * @param value the value
-     * @return the inferred DataType
+     * @param headerName název hlavičky
+     * @param value      hodnota
+     * @return odvozený datatype
      */
     public static DataType inferType(String headerName, String value) {
         DataType headerType = inferTypeFromHeader(headerName);
         DataType valueType = inferTypeFromValue(value);
 
-        // If header suggests a specific type, prefer it
+        // pokud hlavička naznačuje konkrétní typ, upřednostnit jej
         if (headerType != DataType.TEXT) {
             return headerType;
         }
@@ -144,12 +143,12 @@ public class AttributeConverter {
     }
 
     /**
-     * Convert a string value to the specified data type.
+     * převede řetězcovou hodnotu na zadaný datový typ.
      * 
-     * @param value the string value to convert
-     * @param type the target data type
-     * @return the converted value as Object
-     * @throws IllegalArgumentException if conversion fails
+     * @param value řetězcová hodnota k převodu
+     * @param type  cílový datový typ
+     * @return převedená hodnota jako objekt
+     * @throws IllegalArgumentException pokud převod selže
      */
     public static Object convert(String value, DataType type) {
         if (value == null || value.trim().isEmpty()) {
@@ -175,15 +174,15 @@ public class AttributeConverter {
             }
         } catch (Exception e) {
             throw new IllegalArgumentException(
-                "Cannot convert value '" + value + "' to type " + type, e);
+                    "nelze převést hodnotu '" + value + "' na typ " + type, e);
         }
     }
 
     /**
-     * Parse a boolean value from various string representations.
+     * parsuje boolean hodnotu z různých řetězcových reprezentací.
      * 
-     * @param value the string to parse
-     * @return the boolean value
+     * @param value řetězec k parsování
+     * @return boolean hodnota
      */
     private static Boolean parseBoolean(String value) {
         String lower = value.toLowerCase().trim();
@@ -193,34 +192,34 @@ public class AttributeConverter {
         if (lower.equals("false") || lower.equals("no") || lower.equals("0")) {
             return false;
         }
-        throw new IllegalArgumentException("Invalid boolean value: " + value);
+        throw new IllegalArgumentException("neplatná boolean hodnota: " + value);
     }
 
     /**
-     * Parse a date value using various date formats.
+     * parsuje hodnotu data pomocí různých formátů data.
      * 
-     * @param value the string to parse
-     * @return the parsed date/time as Instant
+     * @param value řetězec k parsování
+     * @return zparsované datum/čas jako instant
      */
     private static Instant parseDate(String value) {
-        // Try ISO Instant first
+        // nejdříve zkusit iso instant
         try {
             return Instant.parse(value);
         } catch (DateTimeParseException e) {
-            // Continue to other formats
+            // pokračovat k dalším formátům
         }
 
-        // Try LocalDateTime formats
+        // zkusit formáty localdatetime
         for (DateTimeFormatter formatter : DATE_FORMATTERS) {
             try {
                 LocalDateTime dateTime = LocalDateTime.parse(value, formatter);
                 return dateTime.atZone(java.time.ZoneId.systemDefault()).toInstant();
             } catch (DateTimeParseException e) {
-                // Continue to next format
+                // pokračovat k dalšímu formátu
             }
         }
 
-        // Try LocalDate formats
+        // zkusit formáty localdate
         for (DateTimeFormatter formatter : DATE_FORMATTERS) {
             try {
                 LocalDate date = LocalDate.parse(value, formatter);
@@ -234,10 +233,10 @@ public class AttributeConverter {
     }
 
     /**
-     * Check if a string represents a date value.
+     * zkontroluje, zda řetězec představuje hodnotu data.
      * 
-     * @param value the string to check
-     * @return true if the value can be parsed as a date
+     * @param value řetězec ke kontrole
+     * @return true, pokud lze hodnotu zparsovat jako datum
      */
     private static boolean isDate(String value) {
         try {
@@ -249,11 +248,11 @@ public class AttributeConverter {
     }
 
     /**
-     * Normalize a header name to a consistent format.
-     * Removes special characters, converts to lowercase with underscores.
+     * normalizuje název hlavičky na konzistentní formát.
+     * odstraní speciální znaky, převede na malá písmena s podtržítky.
      * 
-     * @param header the header to normalize
-     * @return the normalized header
+     * @param header hlavička k normalizaci
+     * @return normalizovaná hlavička
      */
     public static String normalizeHeader(String header) {
         if (header == null || header.isEmpty()) {

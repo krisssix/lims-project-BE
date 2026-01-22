@@ -8,55 +8,56 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * Flexible parser for measurement sample data.
- * Automatically detects delimiters, infers data types, and extracts structured information.
+ * flexibilní parser pro data z měření.
+ * automaticky detekuje oddělovače, odvozuje datové typy a extrahuje
+ * strukturované informace.
  */
 public class MeasurementSampleParser {
 
-    private static final String[] COMMON_DELIMITERS = {"\t", ",", ";", "|", "\\s+"};
+    private static final String[] COMMON_DELIMITERS = { "\t", ",", ";", "|", "\\s+" };
     private static final Pattern METADATA_PATTERN = Pattern.compile("^([^:]+):\\s*(.+)$");
     private static final int MIN_DELIMITER_OCCURRENCES = 2;
 
     /**
-     * Parse measurement sample data from a string.
+     * parsuje data měření ze stringu.
      * 
-     * @param input the input data string
-     * @return ParsedData containing all parsed information
+     * @param input vstupní řetězec dat
+     * @return parseddata obsahující všechny zparsované informace
      */
     public ParsedData parse(String input) {
         ParsedData result = new ParsedData();
 
         if (input == null || input.trim().isEmpty()) {
-            result.addValidationError("Input is empty or null");
+            result.addValidationError("vstup je prázdný nebo null");
             return result;
         }
 
         try {
             List<String> lines = readLines(input);
             if (lines.isEmpty()) {
-                result.addValidationError("No lines found in input");
+                result.addValidationError("ve vstupu nebyly nalezeny žádné řádky");
                 return result;
             }
 
-            // Detect delimiter
+            // detekce oddělovače
             String delimiter = detectDelimiter(lines);
             result.setDelimiter(delimiter);
 
-            // Process lines into blocks
+            // zpracování řádků do bloků
             processLines(lines, delimiter, result);
 
         } catch (Exception e) {
-            result.addValidationError("Parsing error: " + e.getMessage());
+            result.addValidationError("chyba při parsování: " + e.getMessage());
         }
 
         return result;
     }
 
     /**
-     * Read input into lines.
+     * načte vstup do seznamu řádků.
      * 
-     * @param input the input string
-     * @return list of lines
+     * @param input vstupní řetězec
+     * @return seznam řádků
      */
     private List<String> readLines(String input) throws IOException {
         List<String> lines = new ArrayList<>();
@@ -70,15 +71,15 @@ public class MeasurementSampleParser {
     }
 
     /**
-     * Detect the delimiter used in the data.
+     * detekuje oddělovač použitý v datech.
      * 
-     * @param lines the input lines
-     * @return the detected delimiter
+     * @param lines vstupní řádky
+     * @return detekovaný oddělovač
      */
     private String detectDelimiter(List<String> lines) {
         Map<String, Integer> delimiterCounts = new HashMap<>();
 
-        // Sample first few non-empty lines
+        // vzorek prvních několika neprázdných řádků
         int sampleSize = Math.min(10, lines.size());
         for (int i = 0; i < sampleSize; i++) {
             String line = lines.get(i);
@@ -86,11 +87,12 @@ public class MeasurementSampleParser {
                 continue;
             }
 
-            // Check each delimiter (tab has priority by being first in array)
+            // kontrola každého oddělovače (tabulátor má prioritu díky pořadí v poli)
             for (String delimiter : COMMON_DELIMITERS) {
                 String[] parts;
                 if (delimiter.equals("\\s+")) {
-                    // Only use whitespace delimiter if no other delimiter found
+                    // použít prázdné znaky jako oddělovač pouze pokud nebyl nalezen žádný jiný
+                    // oddělovač
                     parts = line.split(delimiter);
                 } else {
                     parts = line.split(Pattern.quote(delimiter));
@@ -102,8 +104,8 @@ public class MeasurementSampleParser {
             }
         }
 
-        // Prefer specific delimiters over generic whitespace
-        // Remove whitespace if we have other delimiters with similar counts
+        // upřednostnit konkrétní oddělovače před obecnými prázdnými znaky
+        // odstranit prázdné znaky, pokud máme jiné oddělovače s podobným počtem výskytů
         if (delimiterCounts.size() > 1 && delimiterCounts.containsKey("\\s+")) {
             Integer wsCount = delimiterCounts.get("\\s+");
             for (Map.Entry<String, Integer> entry : delimiterCounts.entrySet()) {
@@ -114,7 +116,7 @@ public class MeasurementSampleParser {
             }
         }
 
-        // Find the most common delimiter
+        // najít nejčastější oddělovač
         return delimiterCounts.entrySet().stream()
                 .max(Map.Entry.comparingByValue())
                 .map(Map.Entry::getKey)
@@ -122,11 +124,11 @@ public class MeasurementSampleParser {
     }
 
     /**
-     * Process lines into data blocks.
+     * zpracuje řádky do datových bloků.
      * 
-     * @param lines the input lines
-     * @param delimiter the detected delimiter
-     * @param result the ParsedData to populate
+     * @param lines     vstupní řádky
+     * @param delimiter detekovaný oddělovač
+     * @param result    objekt parseddata k naplnění
      */
     private void processLines(List<String> lines, String delimiter, ParsedData result) {
         ParsedDataBlock currentBlock = null;
@@ -137,7 +139,7 @@ public class MeasurementSampleParser {
         for (int i = 0; i < lines.size(); i++) {
             String line = lines.get(i).trim();
 
-            // Skip empty lines (might signal end of block)
+            // přeskočit prázdné řádky (mohou signalizovat konec bloku)
             if (line.isEmpty()) {
                 if (currentBlock != null && currentBlock.getRowCount() > 0) {
                     result.addBlock(currentBlock);
@@ -148,7 +150,7 @@ public class MeasurementSampleParser {
                 continue;
             }
 
-            // Check for metadata lines
+            // kontrola řádků s metadaty
             if (isMetadataLine(line)) {
                 String[] metadata = parseMetadataLine(line);
                 if (currentBlock != null) {
@@ -159,7 +161,7 @@ public class MeasurementSampleParser {
                 continue;
             }
 
-            // Parse the line
+            // parsování řádku
             String[] parts = splitLine(line, delimiter);
 
             // If no current block, this might be a header or start of new block
@@ -169,7 +171,7 @@ public class MeasurementSampleParser {
                 String identifier = extractBlockIdentifier(line, blockType, blockCounter);
                 currentBlock = new ParsedDataBlock(blockType, identifier);
 
-                // Check if this line is a header
+                // check jestli se jedná o header
                 if (looksLikeHeader(parts)) {
                     currentColumns = parseHeaders(parts);
                     for (ParsedColumn column : currentColumns) {
@@ -179,7 +181,7 @@ public class MeasurementSampleParser {
                 }
             }
 
-            // Parse data row
+            // parsování datového řádku
             if (currentBlock != null) {
                 try {
                     ParsedRow row = parseDataRow(parts, currentColumns, rowCounter++);
@@ -187,23 +189,23 @@ public class MeasurementSampleParser {
                         currentBlock.addRow(row);
                     }
                 } catch (Exception e) {
-                    result.addValidationError("Error parsing line " + (i + 1) + ": " + e.getMessage());
+                    result.addValidationError("chyba při parsování řádku " + (i + 1) + ": " + e.getMessage());
                 }
             }
         }
 
-        // Add last block if exists
+        // přidat poslední blok, pokud existuje
         if (currentBlock != null && currentBlock.getRowCount() > 0) {
             result.addBlock(currentBlock);
         }
     }
 
     /**
-     * Split a line by delimiter.
+     * rozdělí řádek podle oddělovače.
      * 
-     * @param line the line to split
-     * @param delimiter the delimiter
-     * @return array of parts
+     * @param line      řádek k rozdělení
+     * @param delimiter oddělovač
+     * @return pole částí
      */
     private String[] splitLine(String line, String delimiter) {
         if (delimiter.equals("\\s+")) {
@@ -214,36 +216,36 @@ public class MeasurementSampleParser {
     }
 
     /**
-     * Check if a line is a metadata line (key: value format).
+     * zkontroluje, zda je řádek řádkem metadat (formát klíč: hodnota).
      * 
-     * @param line the line to check
-     * @return true if it's a metadata line
+     * @param line řádek ke kontrole
+     * @return true, pokud jde o řádek metadat
      */
     private boolean isMetadataLine(String line) {
-        return METADATA_PATTERN.matcher(line).matches() && !line.contains("\t") && 
-               !line.contains(",") && !line.contains(";");
+        return METADATA_PATTERN.matcher(line).matches() && !line.contains("\t") &&
+                !line.contains(",") && !line.contains(";");
     }
 
     /**
-     * Parse a metadata line.
+     * zparsuje řádek metadat.
      * 
-     * @param line the metadata line
-     * @return array with [key, value]
+     * @param line řádek metadat
+     * @return pole s [klíč, hodnota]
      */
     private String[] parseMetadataLine(String line) {
         java.util.regex.Matcher matcher = METADATA_PATTERN.matcher(line);
         if (matcher.matches()) {
-            return new String[]{matcher.group(1).trim(), matcher.group(2).trim()};
+            return new String[] { matcher.group(1).trim(), matcher.group(2).trim() };
         }
-        return new String[]{"unknown", line};
+        return new String[] { "unknown", line };
     }
 
     /**
-     * Infer the block type from the line content.
+     * odvodí typ bloku z obsahu řádku.
      * 
-     * @param line the line
-     * @param parts the split parts
-     * @return the inferred BlockType
+     * @param line  řádek
+     * @param parts rozdělené části
+     * @return odvozený blocktype
      */
     private ParsedDataBlock.BlockType inferBlockType(String line, String[] parts) {
         String lower = line.toLowerCase();
@@ -251,20 +253,20 @@ public class MeasurementSampleParser {
         if (lower.contains("peak") || lower.contains("peaks")) {
             return ParsedDataBlock.BlockType.PEAKS;
         }
-        if (lower.contains("stat") || lower.contains("statistics") || 
-            lower.contains("summary")) {
+        if (lower.contains("stat") || lower.contains("statistics") ||
+                lower.contains("summary")) {
             return ParsedDataBlock.BlockType.STATS;
         }
-        if (lower.contains("series") || lower.contains("time series") || 
-            lower.contains("sequence")) {
+        if (lower.contains("series") || lower.contains("time series") ||
+                lower.contains("sequence")) {
             return ParsedDataBlock.BlockType.SERIES;
         }
-        if (lower.contains("metadata") || lower.contains("info") || 
-            lower.contains("header")) {
+        if (lower.contains("metadata") || lower.contains("info") ||
+                lower.contains("header")) {
             return ParsedDataBlock.BlockType.METADATA;
         }
 
-        // Default to table if it looks like structured data
+        // výchozí nastavení na tabulku, pokud to vypadá jako strukturovaná data
         if (parts.length > 1) {
             return ParsedDataBlock.BlockType.TABLE;
         }
@@ -273,15 +275,16 @@ public class MeasurementSampleParser {
     }
 
     /**
-     * Extract a meaningful identifier for the block.
+     * extrahuje smysluplný identifikátor pro blok.
      * 
-     * @param line the line
-     * @param blockType the block type
-     * @param counter the block counter
-     * @return the identifier
+     * @param line      řádek
+     * @param blockType typ bloku
+     * @param counter   čítač bloků
+     * @return identifikátor
      */
     private String extractBlockIdentifier(String line, ParsedDataBlock.BlockType blockType, int counter) {
-        // Try to extract identifier from line (e.g., "Table: Sample1" -> "Sample1")
+        // pokusit se extrahovat identifikátor z řádku (např. "tabulka: vzorek1" ->
+        // "vzorek1")
         if (line.contains(":")) {
             String[] parts = line.split(":", 2);
             if (parts.length > 1) {
@@ -292,22 +295,22 @@ public class MeasurementSampleParser {
             }
         }
 
-        // Default identifier
+        // výchozí identifikátor
         return blockType.name().toLowerCase() + "_" + counter;
     }
 
     /**
-     * Check if parts look like a header row.
+     * zkontroluje, zda části vypadají jako řádek hlavičky.
      * 
-     * @param parts the parts to check
-     * @return true if it looks like a header
+     * @param parts části ke kontrole
+     * @return true, pokud to vypadá jako hlavička
      */
     private boolean looksLikeHeader(String[] parts) {
         if (parts.length < 2) {
             return false;
         }
 
-        // Check if mostly non-numeric and non-empty
+        // kontrola, zda jsou většinou nečíselné a neprázdné
         int nonNumericCount = 0;
         int nonEmptyCount = 0;
 
@@ -323,16 +326,16 @@ public class MeasurementSampleParser {
             }
         }
 
-        // Header if most fields are non-numeric and at least half are non-empty
-        return nonEmptyCount >= parts.length / 2 && 
-               nonNumericCount >= nonEmptyCount * 0.7;
+        // hlavička, pokud je většina polí nečíselných a alespoň polovina neprázdných
+        return nonEmptyCount >= parts.length / 2 &&
+                nonNumericCount >= nonEmptyCount * 0.7;
     }
 
     /**
-     * Parse header row into columns.
+     * zparsuje řádek hlavičky do sloupců.
      * 
-     * @param parts the header parts
-     * @return list of ParsedColumn objects
+     * @param parts části hlavičky
+     * @return seznam objektů parsedcolumn
      */
     private List<ParsedColumn> parseHeaders(String[] parts) {
         List<ParsedColumn> columns = new ArrayList<>();
@@ -353,18 +356,18 @@ public class MeasurementSampleParser {
     }
 
     /**
-     * Parse a data row.
+     * zparsuje datový řádek.
      * 
-     * @param parts the row parts
-     * @param columns the columns (may be null if no headers)
-     * @param rowNumber the row number
-     * @return ParsedRow object
+     * @param parts     části řádku
+     * @param columns   sloupce (mohou být null, pokud nejsou hlavičky)
+     * @param rowNumber číslo řádku
+     * @return objekt parsedrow
      */
     private ParsedRow parseDataRow(String[] parts, List<ParsedColumn> columns, int rowNumber) {
         ParsedRow row = new ParsedRow();
         row.setRowNumber(rowNumber);
 
-        // If no columns defined, create generic columns
+        // pokud nejsou definovány žádné sloupce, vytvořit obecné sloupce
         if (columns == null || columns.isEmpty()) {
             columns = new ArrayList<>();
             for (int i = 0; i < parts.length; i++) {
@@ -372,30 +375,30 @@ public class MeasurementSampleParser {
             }
         }
 
-        // Parse each field
+        // zparsovat každé pole
         for (int i = 0; i < parts.length && i < columns.size(); i++) {
             String value = parts[i].trim();
             ParsedColumn column = columns.get(i);
 
-            // Handle empty values
-            if (value.isEmpty() || value.equalsIgnoreCase("null") || 
-                value.equalsIgnoreCase("n/a") || value.equals("-")) {
+            // zpracování prázdných hodnot
+            if (value.isEmpty() || value.equalsIgnoreCase("null") ||
+                    value.equalsIgnoreCase("n/a") || value.equals("-")) {
                 row.addValue(column.getNormalizedHeader(), null, column.getDataType());
                 continue;
             }
 
-            // Infer type if not already set
+            // odvodit typ, pokud ještě není nastaven
             DataType type = column.getDataType();
             if (type == DataType.TEXT) {
                 type = AttributeConverter.inferTypeFromValue(value);
             }
 
-            // Convert value
+            // převod hodnoty
             try {
                 Object convertedValue = AttributeConverter.convert(value, type);
                 row.addValue(column.getNormalizedHeader(), convertedValue, type);
             } catch (IllegalArgumentException e) {
-                // Fall back to text if conversion fails
+                // návrat k textu, pokud se převod nezdaří
                 row.addValue(column.getNormalizedHeader(), value, DataType.TEXT);
             }
         }

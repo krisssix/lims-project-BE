@@ -19,7 +19,7 @@ import java.util.UUID;
 @Service
 public class ReservationService {
 
-    private static final int MAX_OCCURRENCES = 52; // Max weekly for a year
+    private static final int MAX_OCCURRENCES = 1000; // Max occurrences limit
     private static final ZoneId ZONE = ZoneId.of("Europe/Prague"); // Lab timezone
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ReservationService.class);
 
@@ -29,9 +29,9 @@ public class ReservationService {
     private final UserService userService;
 
     public ReservationService(ReservationRepository reservationRepository,
-                              DeviceRepository deviceRepository,
-                              ProjectService projectService,
-                              UserService userService) {
+            DeviceRepository deviceRepository,
+            ProjectService projectService,
+            UserService userService) {
         this.reservationRepository = reservationRepository;
         this.deviceRepository = deviceRepository;
         this.projectService = projectService;
@@ -67,13 +67,23 @@ public class ReservationService {
         List<Long[]> occurrences = generateOccurrences(req.getStartTime(), durationMs, req.getRecurrence());
 
         // Check all for conflicts BEFORE saving any - but skip if force=true
-        if (!req.isForce()) {
+        if (!req.isForce() && !occurrences.isEmpty()) {
+            Long rangeStart = occurrences.get(0)[0];
+            Long rangeEnd = occurrences.get(occurrences.size() - 1)[1];
+
+            // Fetch potentially conflicting reservations in bulk (O(1) DB query)
+            List<Reservation> existing = reservationRepository.findOverlappingForDevice(
+                    device.getCode(), rangeStart, rangeEnd);
+
             for (Long[] times : occurrences) {
-                boolean overlap = reservationRepository.existsOverlapForDevice(device.getCode(), times[0], times[1],
-                        null);
-                if (overlap) {
-                    LocalDateTime conflictDate = LocalDateTime.ofInstant(Instant.ofEpochMilli(times[0]), ZONE);
-                    throw new ConflictException("Device is already reserved on " + conflictDate.toLocalDate());
+                long s = times[0];
+                long e = times[1];
+                // In-memory check (fast)
+                for (Reservation ex : existing) {
+                    if (ex.getEndTime() > s && ex.getStartTime() < e) {
+                        LocalDateTime conflictDate = LocalDateTime.ofInstant(Instant.ofEpochMilli(s), ZONE);
+                        throw new ConflictException("Device is already reserved on " + conflictDate.toLocalDate());
+                    }
                 }
             }
         }
@@ -193,7 +203,7 @@ public class ReservationService {
     }
 
     public Reservation buildAndValidate(String title, Long start, Long end, Long projectId, String deviceCode,
-                                        String username, String note) {
+            String username, String note) {
         if (start == null || end == null || end <= start) {
             throw new IllegalArgumentException("endTime must be greater than startTime");
         }
@@ -230,6 +240,30 @@ public class ReservationService {
 
         if (req.isEmpty()) {
             return r;
+        }
+
+        // Handle recurrence: if adding recurrence to a single event, recreate as series
+        if (req.getRecurrence() != null) {
+            log.info("Updating reservation {} to conform to new recurrence rule", id);
+            ReservationRequest createReq = new ReservationRequest();
+            createReq.setTitle(req.getTitle() != null ? req.getTitle() : r.getTitle());
+            createReq.setDeviceCode(req.getDeviceCode() != null ? req.getDeviceCode() : r.getDevice().getCode());
+            createReq.setStartTime(req.getStartTime() != null ? req.getStartTime() : r.getStartTime());
+            createReq.setEndTime(req.getEndTime() != null ? req.getEndTime() : r.getEndTime());
+            createReq.setProjectId(req.getProjectId() != null ? req.getProjectId() : r.getProject().getId());
+            createReq.setUsername(req.getUsername() != null ? req.getUsername() : r.getOwner().getUsername());
+            createReq.setNote(req.getNote() != null ? req.getNote() : r.getNote());
+            createReq.setRecurrence(req.getRecurrence());
+            // Pass force to allow conflicts if requested
+            createReq.setForce(Boolean.TRUE.equals(req.getForce()));
+
+            reservationRepository.delete(r);
+            // Ensure delete is flushed or at least recognized before creating new ones to
+            // avoid self-conflict if times overlap
+            reservationRepository.flush();
+
+            List<Reservation> newSeries = createWithRecurrence(createReq);
+            return newSeries.isEmpty() ? null : newSeries.get(0);
         }
 
         if (req.getTitle() != null && !req.getTitle().isBlank()) {
@@ -316,6 +350,8 @@ public class ReservationService {
                 // Delete entire series
                 deleteSeries(reference.getSeriesId());
             }
+            // Ensure delete is recognized before creating new ones
+            reservationRepository.flush();
 
             // 2. Build Create Request
             ReservationRequest newReq = new ReservationRequest();

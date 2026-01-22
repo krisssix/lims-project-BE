@@ -16,7 +16,6 @@ public class MeasuredValueRequest {
     private Long dateValue;
 
     @Deprecated
-    private String fileUrl; // Deprecated - use fileId instead
-
-    private Long fileId; // New: reference to file_object
+    private String fileUrl;
+    private Long fileId; // reference to file_object
 }

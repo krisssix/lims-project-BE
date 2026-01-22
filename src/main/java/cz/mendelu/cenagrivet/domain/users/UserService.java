@@ -1,6 +1,6 @@
 package cz.mendelu.cenagrivet.domain.users;
 
-import cz.mendelu.cenagrivet.config.keycloack.KeycloakProperties;
+import cz.mendelu.cenagrivet.config.keycloak.KeycloakProperties;
 import cz.mendelu.cenagrivet.utils.exceptions.NotFoundException;
 import org.keycloak.admin.client.Keycloak;
 import org.keycloak.representations.idm.UserRepresentation;

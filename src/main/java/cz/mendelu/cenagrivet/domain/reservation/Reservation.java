@@ -51,6 +51,17 @@ public class Reservation {
     private String note;
 
     // UUID linking all events in a recurring series (null for single events)
+    // UUID linking all events in a recurring series (null for single events)
     @Column(name = "series_id", length = 36)
     private String seriesId;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Long createdAt;
+
+    @PrePersist
+    protected void onCreate() {
+        if (createdAt == null) {
+            createdAt = System.currentTimeMillis();
+        }
+    }
 }

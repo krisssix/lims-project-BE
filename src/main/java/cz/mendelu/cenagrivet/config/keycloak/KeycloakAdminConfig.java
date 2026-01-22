@@ -1,4 +1,4 @@
-package cz.mendelu.cenagrivet.config.keycloack;
+package cz.mendelu.cenagrivet.config.keycloak;
 
 import org.keycloak.OAuth2Constants;
 import org.keycloak.admin.client.Keycloak;

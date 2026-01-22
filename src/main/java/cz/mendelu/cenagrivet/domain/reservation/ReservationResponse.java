@@ -16,6 +16,7 @@ public class ReservationResponse {
     private Long projectId;
     private String note;
     private String seriesId; // null if single event, UUID if part of a series
+    private Long createdAt;
 
     public ReservationResponse(Reservation r) {
         this.id = r.getId();
@@ -27,5 +28,6 @@ public class ReservationResponse {
         this.projectId = r.getProject().getId();
         this.note = r.getNote();
         this.seriesId = r.getSeriesId();
+        this.createdAt = r.getCreatedAt();
     }
 }

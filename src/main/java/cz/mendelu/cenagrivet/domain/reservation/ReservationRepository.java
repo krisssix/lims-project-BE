@@ -1,13 +1,13 @@
 package cz.mendelu.cenagrivet.domain.reservation;
 
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
 import java.util.List;
 
-public interface ReservationRepository extends CrudRepository<Reservation, Long> {
+public interface ReservationRepository extends JpaRepository<Reservation, Long> {
 
   @Query("""
       select r
@@ -45,6 +45,17 @@ public interface ReservationRepository extends CrudRepository<Reservation, Long>
       @Param("fromTs") Long fromTs,
       @Param("toTs") Long toTs,
       @Param("excludeId") Long excludeId);
+
+  @Query("""
+      select r
+      from Reservation r
+      where r.device.code = :deviceCode
+        and r.endTime > :fromTs
+        and r.startTime < :toTs
+      """)
+  List<Reservation> findOverlappingForDevice(@Param("deviceCode") String deviceCode,
+      @Param("fromTs") Long fromTs,
+      @Param("toTs") Long toTs);
 
   // Methods for series management
   List<Reservation> findBySeriesId(String seriesId);

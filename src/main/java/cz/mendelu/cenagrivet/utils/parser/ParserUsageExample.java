@@ -72,10 +72,8 @@ public class ParserUsageExample {
             System.out.println("  " + key + ": " + result.getGlobalMetadata().get(key));
         }
 
-        // Access data blocks
         for (ParsedDataBlock block : result.getBlocks()) {
             System.out.println("\nData Block: " + block.getBlockType());
-            // Process rows...
         }
     }
 
@@ -141,7 +139,6 @@ public class ParserUsageExample {
      * Example 5: Type conversion with AttributeConverter
      */
     public static void typeConversionExample() {
-        // Infer type from header
         DataType type1 = AttributeConverter.inferTypeFromHeader("timestamp");
         System.out.println("'timestamp' inferred as: " + type1); // DATE
 

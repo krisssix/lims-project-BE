@@ -13,7 +13,7 @@ public class TemplateBlockRequest {
     @NotNull
     private Integer blockIndex;
 
-    private String kind; // "table" | "stats" | "series" | "kv" – nepovinné, bez @NotNull
+    private String kind; // "table" | "stats" | "series" | "kv"
 
     @NotEmpty
     private String title;

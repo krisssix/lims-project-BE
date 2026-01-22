@@ -33,8 +33,6 @@ public class MeasurementSeriesResponse {
         this.xUnit = s.getXUnit();
         this.yUnit = s.getYUnit();
 
-
-        // Parse JSON strings to lists
         try {
             this.xValues = mapper.readValue(s.getXValuesJson(),
                     new TypeReference<List<Double>>() {
