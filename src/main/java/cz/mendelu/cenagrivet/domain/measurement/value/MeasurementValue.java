@@ -53,7 +53,7 @@ public class MeasurementValue {
 
     @Column(name = "file_url", length = 1024)
     @Deprecated
-    private String fileUrl; // Deprecated - use file relation instead
+    private String fileUrl;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "file_id")

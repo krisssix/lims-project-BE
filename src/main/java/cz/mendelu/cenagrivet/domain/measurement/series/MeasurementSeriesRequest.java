@@ -13,7 +13,7 @@ import java.util.List;
 public class MeasurementSeriesRequest {
     private String seriesType;
     private String seriesName;
-    private String seriesScope; // "record" or "summary"
+    private String seriesScope;
     private Integer linkedRecordIndex;
     private String linkedRecordDescription;
 

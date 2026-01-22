@@ -18,7 +18,7 @@ public class MeasuredValueResponse {
     private Long dateValue;
 
     @Deprecated
-    private String fileUrl; // Deprecated
+    private String fileUrl; // deprecated
 
     private FileInfo file; // New file info
 

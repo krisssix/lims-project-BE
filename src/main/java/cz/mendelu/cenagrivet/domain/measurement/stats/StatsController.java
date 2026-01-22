@@ -20,7 +20,6 @@ public class StatsController {
 
     @PostMapping("/compute")
     public ObjectResponse<Map<String,Double>> compute(@RequestBody StatsRequest req) {
-        // Zatím vstup už obsahuje čísla (frontend může připravit).
         List<Double> values = req.getValues();
         Map<String,Double> result = Map.of(
                 "mean", stats.mean(values),

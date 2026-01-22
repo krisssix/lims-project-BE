@@ -30,7 +30,7 @@ public class MeasurementSeries {
     private String seriesType; // X_INTENSITY, SIZE_DISTRIBUTION, VOLUME_DISTRIBUTION
 
     @Column(name = "series_scope", length = 20)
-    private String seriesScope; // "record" (default) or "summary" (measurement-level average)
+    private String seriesScope;
 
     @Column(name = "series_name", length = 100)
     private String seriesName;
